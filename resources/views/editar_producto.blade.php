@@ -65,7 +65,7 @@
 
                     <label>Imagen del producto</label>
 
-                    <input type="file" name="imagen" accept="image/*" required>
+                    <input type="file" name="imagen" accept="image/*">
 
                     @if($producto->imagen)
                     <div style="margin-top:10px">

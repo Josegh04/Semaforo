@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 /* INICIO */
+
 Route::get('/', function () {
     return view('index');
 });
@@ -64,7 +65,7 @@ Route::post('/inventario/agregar', function (Request $request) {
     $imagen = null;
 
     if ($request->hasFile('imagen')) {
-        $imagen = $request->file('imagen')->store('productos','public');
+        $imagen = $request->file('imagen')->store('productos', 'public');
     }
 
     DB::table('productos')->insert([
@@ -81,16 +82,16 @@ Route::post('/inventario/agregar', function (Request $request) {
 });
 
 /* FORM EDITAR */
-Route::get('/inventario/editar/{id}', function($id){
+Route::get('/inventario/editar/{id}', function ($id) {
     $producto = DB::table('productos')->where('id_producto', $id)->first();
     $categorias = DB::table('categorias')->get();
     $estados = DB::table('catalogo_estado_producto')->get();
 
-    return view('editar_producto', compact('producto','categorias','estados'));
+    return view('editar_producto', compact('producto', 'categorias', 'estados'));
 });
 
 /* GUARDAR CAMBIOS */
-Route::post('/inventario/editar/{id}', function(Request $request, $id){
+Route::post('/inventario/editar/{id}', function (Request $request, $id) {
 
     $request->validate([
         'nombre' => 'required|string|max:255',
@@ -98,7 +99,7 @@ Route::post('/inventario/editar/{id}', function(Request $request, $id){
         'precio' => 'required|numeric|min:1',
         'stock' => 'required|integer|min:0',
         'id_categoria' => 'required',
-        'imagen' => 'required|image|mimes:jpg,jpeg,png'
+        'imagen' => 'nullable|image|mimes:jpg,jpeg,png'
     ]);
 
     $stock = $request->stock;
@@ -120,7 +121,7 @@ Route::post('/inventario/editar/{id}', function(Request $request, $id){
     ];
 
     if ($request->hasFile('imagen')) {
-        $imagen = $request->file('imagen')->store('productos','public');
+        $imagen = $request->file('imagen')->store('productos', 'public');
         $datos['imagen'] = $imagen;
     }
 
@@ -155,15 +156,15 @@ Route::get('/categorias/agregar', function () {
 Route::post('/categorias/agregar', function (Request $request) {
 
     $request->validate([
-        'nombre_categoria' => 'required|max:100'
+        'nombre_categoria' => 'required|max:100|unique:categorias,nombre_categoria'
     ]);
+
 
     DB::table('categorias')->insert([
         'nombre_categoria' => $request->nombre_categoria
     ]);
 
-    return redirect('/categorias/agregar')
-        ->with('success','Categoría agregada correctamente');
+    return redirect()->back()->with('success','Categoría agregada');
 });
 
 
@@ -182,14 +183,17 @@ Route::get('/saludo/{nombre}', function ($nombre) {
 });
 
 /*Tarea 4 U3: Laboratorio de Resiliencia */
+
 use App\Http\Controllers\ErrorControladoController;
 
 Route::get('/prueba-error', [ErrorControladoController::class, 'prueba']);
 
 /*Tarea 4 U4: Laboratorio de Seguridad de API */
+
 use App\Http\Controllers\ApiLoginController;
 
 /* LABORATORIO SEGURIDAD API */
+
 Route::post('/api/login', [ApiLoginController::class, 'login'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
