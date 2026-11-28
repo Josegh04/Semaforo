@@ -122,6 +122,14 @@
                     </div>
                 </header>
 
+                @if (session('error'))
+                <div class="lg-alerta-error">
+                    <ul>
+                        <li>{{ session('error') }}</li>
+                    </ul>
+                </div>
+                @endif
+
                 @if ($errors->any())
                 <div class="lg-alerta-error">
                     <ul>
@@ -169,6 +177,14 @@
                         <span style="color:#777; font-size:13px;">O inicia sesión con</span>
                         <span style="flex:1; height:1px; background:#ddd;"></span>
                     </div>
+                    <!-- INICIAR SESIÓN CON GOOGLE -->
+                    <a href="{{ url('/auth/google/redirect') }}"
+                        class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2"
+                        style="padding:12px; border-radius:10px; font-weight:600;">
+
+                        <i class="bi bi-google"></i>
+                        Continuar con Google
+                    </a>
 
 
 

@@ -257,6 +257,15 @@
                         <span style="flex:1; height:1px; background:#ddd;"></span>
                     </div>
 
+                    <!-- CREAR CUENTA CON GOOGLE -->
+                    <a href="{{ url('/auth/google/redirect') }}"
+                        class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2"
+                        style="padding:12px; border-radius:10px; font-weight:600;">
+
+                        <i class="bi bi-google"></i>
+                        Continuar con Google
+                    </a>
+
 
                     <p class="cc-login-link">
                         ¿Ya tienes una cuenta?

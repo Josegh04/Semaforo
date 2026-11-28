@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Http\Controllers\GoogleAuthController;
 
 /* CONTADOR DEL CARRITO - CLIENTE */
 
@@ -2724,6 +2725,93 @@ Route::post('/categorias/agregar', function (Request $request) {
 
     ]);
 });
+
+
+/* ==========================================
+   GOOGLE - INICIO DE SESIÓN Y REGISTRO
+========================================== */
+
+// REDIRIGIR A GOOGLE
+Route::get('/auth/google/redirect', [
+    GoogleAuthController::class,
+    'redirect'
+]);
+
+// RECIBIR RESPUESTA DE GOOGLE
+Route::get('/auth/google/callback', [
+    GoogleAuthController::class,
+    'callback'
+]);
+
+// MOSTRAR FORMULARIO PARA COMPLETAR REGISTRO
+Route::get('/crear-cuenta/google/completar', function () {
+
+    $datos = session('google_registro_pendiente');
+
+    if (!$datos) {
+        return redirect('/crear-cuenta');
+    }
+
+    return view('completar_google', compact('datos'));
+});
+
+// GUARDAR NUEVO CLIENTE REGISTRADO CON GOOGLE
+Route::post('/crear-cuenta/google/completar', function (Request $request) {
+
+    $datos = session('google_registro_pendiente');
+
+    if (!$datos) {
+        return redirect('/crear-cuenta');
+    }
+
+    $request->validate([
+        'nombre' => 'required|string|max:100',
+        'apellido' => 'required|string|max:100',
+        'telefono' => 'nullable|string|max:20',
+        'aceptar_terminos' => 'required|accepted',
+    ]);
+
+    $correo = strtolower(trim($datos['correo']));
+
+    // COMPROBAR QUE EL CORREO NO ESTÉ REGISTRADO
+    $existe = DB::table('clientes')
+        ->whereRaw('LOWER(correo) = ?', [$correo])
+        ->exists();
+
+    if ($existe) {
+        session()->forget('google_registro_pendiente');
+
+        return redirect('/login')->with(
+            'error',
+            'Este correo ya tiene una cuenta registrada. Inicia sesión.'
+        );
+    }
+
+    // REGISTRAR CLIENTE
+    $idCliente = DB::table('clientes')->insertGetId([
+        'nombre' => $request->nombre,
+        'apellido' => $request->apellido,
+        'correo' => $correo,
+        'telefono' => $request->telefono,
+        'contraseña' => Hash::make(
+            \Illuminate\Support\Str::random(64)
+        ),
+    ]);
+
+    // INICIAR SESIÓN DEL NUEVO CLIENTE
+    $request->session()->regenerate();
+
+    session([
+        'tipo_usuario' => 'cliente',
+        'cliente_id' => $idCliente,
+        'cliente_nombre' => $request->nombre,
+    ]);
+
+    session()->forget('google_registro_pendiente');
+
+    return redirect('/');
+});
+
 
 // CREAR CUENTA
 
