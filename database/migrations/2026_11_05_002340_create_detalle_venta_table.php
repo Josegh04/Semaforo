@@ -1,0 +1,46 @@
+
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('detalle_venta', function (Blueprint $table) {
+            $table->id();
+
+            // RELACION CON LA VENTA
+            $table->unsignedBigInteger('id_venta');
+
+            // PRODUCTO VENDIDO
+            $table->integer('id_producto');
+
+            // DATOS DEL PRODUCTO AL MOMENTO DE LA VENTA
+            $table->integer('cantidad');
+            $table->decimal('precio_unitario', 10, 2);
+            $table->unsignedTinyInteger('descuento_porcentaje')->default(0);
+            $table->decimal('subtotal', 10, 2);
+
+            $table->timestamps();
+
+            // RELACION CON VENTAS
+            $table->foreign('id_venta')
+                ->references('id')
+                ->on('ventas')
+                ->onDelete('cascade');
+
+            // RELACION CON PRODUCTOS
+            $table->foreign('id_producto')
+                ->references('id_producto')
+                ->on('productos');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('detalle_venta');
+    }
+};

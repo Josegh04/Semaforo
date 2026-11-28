@@ -1,0 +1,1205 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Bosque y Jardín</title>
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        /* =========================
+           ESTILOS GENERALES
+        ========================= */
+        :root {
+            --verde-oscuro: #064e38;
+            --verde: #087f4f;
+            --verde-hover: #05643e;
+            --verde-claro: #eaf6ef;
+            --fondo: #f5f7f5;
+            --texto: #26352d;
+            --gris: #6b7280;
+            --borde: #e2e8e4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 15px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+
+        .seccion {
+            padding-top: 52px;
+            padding-bottom: 52px;
+        }
+
+        .titulo-seccion {
+            margin-bottom: 8px;
+            color: var(--verde-oscuro);
+            font-size: 27px;
+            font-weight: 750;
+        }
+
+        .subtitulo-seccion {
+            margin-bottom: 26px;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        /* =========================
+           BARRA SUPERIOR
+        ========================= */
+        .barra-superior {
+            background: var(--verde-oscuro);
+            color: white;
+            padding: 9px 0;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: .2px;
+        }
+
+        /* =========================
+           ENCABEZADO
+        ========================= */
+        .encabezado {
+            background: white;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .encabezado-principal {
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--verde-oscuro);
+            min-width: 220px;
+        }
+
+        .marca-icono {
+            width: 48px;
+            height: 48px;
+            background: var(--verde-claro);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 27px;
+        }
+
+        .marca-nombre {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.15;
+        }
+
+        .marca-descripcion {
+            color: var(--gris);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .buscador {
+            display: flex;
+            flex: 1;
+            max-width: 480px;
+            height: 43px;
+            border: 1px solid #d7e0da;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fafcfb;
+        }
+
+        .buscador input {
+            width: 100%;
+            min-width: 0;
+            padding: 0 14px;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 14px;
+        }
+
+        .buscador button {
+            border: none;
+            background: var(--verde);
+            color: white;
+            padding: 0 17px;
+            font-size: 18px;
+        }
+
+        .acciones-usuario {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .enlace-usuario {
+            color: var(--texto);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .enlace-usuario:hover {
+            color: var(--verde);
+        }
+
+        .carrito-enlace {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--verde-oscuro);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .carrito-contador {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 23px;
+            height: 23px;
+            border-radius: 50%;
+            background: var(--verde);
+            color: white;
+            font-size: 12px;
+        }
+
+        /* =========================
+           MENÚ DE NAVEGACIÓN
+        ========================= */
+        .navegacion {
+            background: var(--verde);
+        }
+
+        .menu {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 48px;
+        }
+
+        .menu a {
+            padding: 15px 16px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .2s;
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background: rgba(0, 0, 0, .13);
+        }
+
+        .menu .menu-ayuda {
+            margin-left: auto;
+            background: var(--verde-oscuro);
+            border-radius: 6px;
+            padding: 10px 14px;
+        }
+
+        /* =========================
+           BANNER PRINCIPAL
+        ========================= */
+        .banner {
+            padding-top: 32px;
+            padding-bottom: 12px;
+        }
+
+        .banner-contenido {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+            min-height: 340px;
+            padding: 38px;
+            border-radius: 14px;
+            background: white;
+            border: 1px solid var(--borde);
+            overflow: hidden;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: var(--verde-claro);
+            color: var(--verde-oscuro);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        .banner h1 {
+            max-width: 500px;
+            margin: 0 0 16px;
+            color: var(--verde-oscuro);
+            font-size: clamp(30px, 3.5vw, 43px);
+            line-height: 1.15;
+            font-weight: 800;
+        }
+
+        .banner p {
+            max-width: 450px;
+            margin-bottom: 24px;
+            color: var(--gris);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .boton-principal {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 22px;
+            border: none;
+            border-radius: 7px;
+            background: var(--verde);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            transition: background .2s;
+        }
+
+        .boton-principal:hover {
+            background: var(--verde-hover);
+            color: white;
+        }
+
+        .boton-secundario {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 20px;
+            border: 1px solid #d6e2da;
+            border-radius: 7px;
+            color: var(--verde-oscuro);
+            background: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .boton-secundario:hover {
+            background: var(--verde-claro);
+        }
+
+        /* ESPACIOS PARA FOTOGRAFÍAS */
+        .espacio-imagen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            background: #e5e7e6;
+            border: 1px dashed #b8c2bc;
+            border-radius: 10px;
+            color: #68736c;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        .imagen-icono {
+            font-size: 30px;
+            opacity: .8;
+        }
+
+        .banner-imagen {
+            min-height: 260px;
+            height: 100%;
+        }
+
+        /* =========================
+           BENEFICIOS
+        ========================= */
+        .beneficios {
+            padding-top: 20px;
+            padding-bottom: 12px;
+        }
+
+        .beneficio {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            height: 100%;
+            padding: 19px 16px;
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+        }
+
+        .beneficio-icono {
+            flex-shrink: 0;
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--verde-claro);
+            font-size: 21px;
+        }
+
+        .beneficio strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--verde-oscuro);
+            font-size: 13px;
+        }
+
+        .beneficio span {
+            display: block;
+            color: var(--gris);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           CATEGORÍAS
+        ========================= */
+        .categorias {
+            background: white;
+            margin-top: 38px;
+            border-top: 1px solid var(--borde);
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .categoria {
+            display: block;
+            height: 100%;
+            padding: 12px;
+            text-align: center;
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            background: white;
+            transition: transform .2s, border-color .2s;
+        }
+
+        .categoria:hover {
+            transform: translateY(-3px);
+            border-color: var(--verde);
+        }
+
+        .categoria-imagen {
+            min-height: 130px;
+            margin-bottom: 14px;
+        }
+
+        .categoria h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--verde-oscuro);
+        }
+
+        .categoria small {
+            display: block;
+            margin-top: 7px;
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        /* =========================
+           PRODUCTOS DESTACADOS
+        ========================= */
+        .producto {
+            height: 100%;
+            overflow: hidden;
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            background: white;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .producto:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(20, 60, 40, .08);
+        }
+
+        .producto-imagen {
+            min-height: 185px;
+            border: none;
+            border-radius: 0;
+        }
+
+        .producto-contenido {
+            padding: 17px;
+        }
+
+        .producto-categoria {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gris);
+            font-size: 11px;
+        }
+
+        .producto h3 {
+            min-height: 40px;
+            margin-bottom: 10px;
+            color: var(--texto);
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+        .estado-disponible {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            background: #e5f6e9;
+            color: #24723b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .producto-precio {
+            margin-top: 14px;
+            margin-bottom: 14px;
+            color: var(--verde-oscuro);
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .producto .boton-principal {
+            width: 100%;
+            min-height: 40px;
+            font-size: 13px;
+        }
+
+        /* =========================
+           SECCIÓN DE SERVICIO
+        ========================= */
+        .servicio {
+            margin-top: 10px;
+            margin-bottom: 52px;
+            padding: 32px;
+            border-radius: 13px;
+            background: var(--verde-oscuro);
+            color: white;
+        }
+
+        .servicio h2 {
+            margin-bottom: 10px;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .servicio p {
+            max-width: 650px;
+            margin-bottom: 0;
+            color: #d5e8dc;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .servicio .boton-secundario {
+            flex-shrink: 0;
+            border: none;
+        }
+
+        /* =========================
+           PIE DE PÁGINA
+        ========================= */
+        .pie {
+            padding: 42px 0 0;
+            background: #092f24;
+            color: white;
+        }
+
+        .pie h3 {
+            margin-bottom: 15px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .pie p,
+        .pie a {
+            color: #c6d8ce;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .pie a:hover {
+            color: white;
+        }
+
+        .pie-enlaces {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .pie-final {
+            margin-top: 30px;
+            padding: 18px 0;
+            border-top: 1px solid rgba(255, 255, 255, .13);
+            color: #c6d8ce;
+            font-size: 12px;
+        }
+
+        /* =========================
+           DISEÑO PARA CELULARES
+        ========================= */
+        @media (max-width: 992px) {
+            .encabezado-principal {
+                flex-wrap: wrap;
+                padding-top: 18px;
+                padding-bottom: 18px;
+                gap: 15px;
+            }
+
+            .buscador {
+                order: 3;
+                flex-basis: 100%;
+                max-width: none;
+            }
+
+            .acciones-usuario {
+                gap: 12px;
+            }
+
+            .menu {
+                flex-wrap: wrap;
+                padding: 5px 0;
+            }
+
+            .menu a {
+                padding: 12px 10px;
+            }
+
+            .banner-contenido {
+                padding: 28px;
+                gap: 20px;
+            }
+
+            .beneficio {
+                padding: 14px 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .contenedor {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .seccion {
+                padding-top: 38px;
+                padding-bottom: 38px;
+            }
+
+            .encabezado-principal {
+                min-height: auto;
+            }
+
+            .marca {
+                min-width: 0;
+            }
+
+            .marca-nombre {
+                font-size: 18px;
+            }
+
+            .marca-icono {
+                width: 42px;
+                height: 42px;
+                font-size: 23px;
+            }
+
+            .enlace-usuario {
+                font-size: 12px;
+            }
+
+            .menu {
+                gap: 0;
+            }
+
+            .menu a {
+                padding: 11px 9px;
+                font-size: 12px;
+            }
+
+            .menu .menu-ayuda {
+                margin-left: 0;
+            }
+
+            .banner-contenido {
+                grid-template-columns: 1fr;
+                padding: 23px;
+                gap: 25px;
+            }
+
+            .banner h1 {
+                font-size: 32px;
+            }
+
+            .banner-imagen {
+                min-height: 210px;
+            }
+
+            .titulo-seccion {
+                font-size: 23px;
+            }
+
+            .categoria-imagen {
+                min-height: 100px;
+            }
+
+            .producto-imagen {
+                min-height: 145px;
+            }
+
+            .producto-contenido {
+                padding: 12px;
+            }
+
+            .producto h3 {
+                font-size: 13px;
+            }
+
+            .producto-precio {
+                font-size: 19px;
+            }
+
+            .servicio {
+                padding: 24px;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .acciones-usuario {
+                gap: 9px;
+            }
+
+            .enlace-usuario {
+                font-size: 11px;
+            }
+
+            .marca-descripcion {
+                font-size: 10px;
+            }
+
+            .menu a {
+                padding: 10px 7px;
+                font-size: 11px;
+            }
+
+            .banner h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         BARRA SUPERIOR
+    ========================= -->
+    <div class="barra-superior">
+        Bienvenido a Bosque y Jardín · Herramientas para tu trabajo y hogar
+    </div>
+
+    <!-- =========================
+         ENCABEZADO
+    ========================= -->
+    <header class="encabezado">
+        <div class="contenedor encabezado-principal">
+
+            <a href="#" class="marca">
+                <div class="marca-icono">🌲</div>
+                <div>
+                    <div class="marca-nombre">Bosque y Jardín</div>
+                    <div class="marca-descripcion">
+                        Herramientas y maquinaria
+                    </div>
+                </div>
+            </a>
+
+            <form class="buscador" id="form-busqueda">
+                <input type="search"
+                       id="busqueda"
+                       placeholder="¿Qué herramienta estás buscando?"
+                       aria-label="Buscar productos">
+                <button type="submit" aria-label="Buscar">⌕</button>
+            </form>
+
+            <div class="acciones-usuario">
+                <a href="#" class="enlace-usuario">Iniciar sesión</a>
+                <a href="#" class="enlace-usuario">Crear cuenta</a>
+                <a href="#" class="carrito-enlace">
+                    🛒 Carrito
+                    <span class="carrito-contador">0</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- =========================
+         MENÚ PRINCIPAL
+    ========================= -->
+    <nav class="navegacion">
+        <div class="contenedor menu">
+            <a href="#" class="activo">Inicio</a>
+            <a href="#productos">Productos</a>
+            <a href="#categorias">Categorías</a>
+            <a href="#servicio">Servicio técnico</a>
+            <a href="#contacto">Contacto</a>
+            <a href="#servicio" class="menu-ayuda">
+                Reportar falla / Agendar cita
+            </a>
+        </div>
+    </nav>
+
+    <main>
+
+        <!-- =========================
+             BANNER PRINCIPAL
+        ========================= -->
+        <section class="banner">
+            <div class="contenedor">
+                <div class="banner-contenido">
+
+                    <div>
+                        <span class="etiqueta">
+                            CALIDAD Y CONFIANZA
+                        </span>
+
+                        <h1>
+                            Herramientas para el trabajo y el campo
+                        </h1>
+
+                        <p>
+                            Encuentra maquinaria, herramientas y accesorios
+                            para tus proyectos de jardinería, campo y trabajo.
+                            Consulta nuestros productos de manera fácil.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="#productos" class="boton-principal">
+                                Ver productos
+                            </a>
+
+                            <a href="#categorias" class="boton-secundario">
+                                Explorar categorías
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="espacio-imagen banner-imagen">
+                        <div class="imagen-icono">▧</div>
+                        <strong>Banner principal</strong>
+                        <span>Fotografía horizontal de maquinaria</span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             BENEFICIOS
+        ========================= -->
+        <section class="beneficios">
+            <div class="contenedor">
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-3">
+                        <div class="beneficio">
+                            <div class="beneficio-icono">📍</div>
+                            <div>
+                                <strong>Atención local</strong>
+                                <span>Estamos para ayudarte</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="beneficio">
+                            <div class="beneficio-icono">🛠️</div>
+                            <div>
+                                <strong>Herramientas</strong>
+                                <span>Para diferentes trabajos</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="beneficio">
+                            <div class="beneficio-icono">🛒</div>
+                            <div>
+                                <strong>Reserva en línea</strong>
+                                <span>Consulta y prepara tu pedido</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="beneficio">
+                            <div class="beneficio-icono">🔧</div>
+                            <div>
+                                <strong>Servicio técnico</strong>
+                                <span>Reporta fallas y agenda citas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             CATEGORÍAS
+        ========================= -->
+        <section class="categorias seccion" id="categorias">
+            <div class="contenedor">
+
+                <h2 class="titulo-seccion">Explora nuestras categorías</h2>
+                <p class="subtitulo-seccion">
+                    Encuentra la herramienta que necesitas.
+                </p>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="#productos" class="categoria">
+                            <div class="espacio-imagen categoria-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Imagen de motosierra</span>
+                            </div>
+                            <h3>Motosierras</h3>
+                            <small>Ver productos →</small>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="#productos" class="categoria">
+                            <div class="espacio-imagen categoria-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Imagen de desbrozadora</span>
+                            </div>
+                            <h3>Desbrozadoras</h3>
+                            <small>Ver productos →</small>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="#productos" class="categoria">
+                            <div class="espacio-imagen categoria-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Imagen de podadora</span>
+                            </div>
+                            <h3>Podadoras</h3>
+                            <small>Ver productos →</small>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-6 col-lg">
+                        <a href="#productos" class="categoria">
+                            <div class="espacio-imagen categoria-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Imagen de herramientas</span>
+                            </div>
+                            <h3>Jardín</h3>
+                            <small>Ver productos →</small>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-6 col-lg">
+                        <a href="#productos" class="categoria">
+                            <div class="espacio-imagen categoria-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Imagen de accesorios</span>
+                            </div>
+                            <h3>Accesorios</h3>
+                            <small>Ver productos →</small>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             PRODUCTOS DESTACADOS
+        ========================= -->
+        <section class="seccion" id="productos">
+            <div class="contenedor">
+
+                <div class="d-flex flex-wrap align-items-end
+                            justify-content-between gap-2">
+                    <div>
+                        <h2 class="titulo-seccion">Productos destacados</h2>
+                        <p class="subtitulo-seccion mb-0">
+                            Conoce algunas de nuestras herramientas.
+                        </p>
+                    </div>
+
+                    <a href="#" class="boton-secundario">
+                        Ver todos los productos →
+                    </a>
+                </div>
+
+                <div class="row g-3 g-lg-4 mt-2">
+
+                    <!-- PRODUCTO 1 -->
+                    <div class="col-6 col-lg">
+                        <article class="producto">
+                            <div class="espacio-imagen producto-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Fotografía del producto</span>
+                            </div>
+
+                            <div class="producto-contenido">
+                                <span class="producto-categoria">
+                                    Motosierras
+                                </span>
+                                <h3>Motosierra de gasolina</h3>
+                                <span class="estado-disponible">
+                                    Disponible
+                                </span>
+                                <div class="producto-precio">$0.00</div>
+                                <button class="boton-principal agregar-carrito">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- PRODUCTO 2 -->
+                    <div class="col-6 col-lg">
+                        <article class="producto">
+                            <div class="espacio-imagen producto-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Fotografía del producto</span>
+                            </div>
+
+                            <div class="producto-contenido">
+                                <span class="producto-categoria">
+                                    Desbrozadoras
+                                </span>
+                                <h3>Desbrozadora de gasolina</h3>
+                                <span class="estado-disponible">
+                                    Disponible
+                                </span>
+                                <div class="producto-precio">$0.00</div>
+                                <button class="boton-principal agregar-carrito">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- PRODUCTO 3 -->
+                    <div class="col-6 col-lg">
+                        <article class="producto">
+                            <div class="espacio-imagen producto-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Fotografía del producto</span>
+                            </div>
+
+                            <div class="producto-contenido">
+                                <span class="producto-categoria">
+                                    Jardinería
+                                </span>
+                                <h3>Podadora para jardín</h3>
+                                <span class="estado-disponible">
+                                    Disponible
+                                </span>
+                                <div class="producto-precio">$0.00</div>
+                                <button class="boton-principal agregar-carrito">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- PRODUCTO 4 -->
+                    <div class="col-6 col-lg">
+                        <article class="producto">
+                            <div class="espacio-imagen producto-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Fotografía del producto</span>
+                            </div>
+
+                            <div class="producto-contenido">
+                                <span class="producto-categoria">
+                                    Accesorios
+                                </span>
+                                <h3>Accesorios y refacciones</h3>
+                                <span class="estado-disponible">
+                                    Disponible
+                                </span>
+                                <div class="producto-precio">$0.00</div>
+                                <button class="boton-principal agregar-carrito">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- PRODUCTO 5 -->
+                    <div class="col-6 col-lg">
+                        <article class="producto">
+                            <div class="espacio-imagen producto-imagen">
+                                <span class="imagen-icono">▧</span>
+                                <span>Fotografía del producto</span>
+                            </div>
+
+                            <div class="producto-contenido">
+                                <span class="producto-categoria">
+                                    Herramientas
+                                </span>
+                                <h3>Herramienta para trabajo</h3>
+                                <span class="estado-disponible">
+                                    Disponible
+                                </span>
+                                <div class="producto-precio">$0.00</div>
+                                <button class="boton-principal agregar-carrito">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             SERVICIO TÉCNICO
+        ========================= -->
+        <section class="contenedor" id="servicio">
+            <div class="servicio d-flex flex-wrap align-items-center
+                        justify-content-between">
+
+                <div>
+                    <h2>¿Tu herramienta presenta una falla?</h2>
+                    <p>
+                        Reporta el problema de tu equipo o solicita una cita
+                        para recibir atención. Puedes consultar el seguimiento
+                        desde tu cuenta.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+                    <a href="#" class="boton-secundario">
+                        Reportar falla
+                    </a>
+                    <a href="#" class="boton-secundario">
+                        Agendar cita
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================
+         PIE DE PÁGINA
+    ========================= -->
+    <footer class="pie" id="contacto">
+        <div class="contenedor">
+            <div class="row g-4">
+
+                <div class="col-12 col-md-5">
+                    <h3>🌲 Bosque y Jardín</h3>
+                    <p>
+                        Herramientas, maquinaria y accesorios para el trabajo,
+                        el campo y el cuidado del jardín.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h3>Enlaces rápidos</h3>
+                    <div class="pie-enlaces">
+                        <a href="#">Inicio</a>
+                        <a href="#productos">Productos</a>
+                        <a href="#categorias">Categorías</a>
+                        <a href="#servicio">Servicio técnico</a>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <h3>Atención al cliente</h3>
+                    <div class="pie-enlaces">
+                        <a href="#">Mi cuenta</a>
+                        <a href="#">Mis pedidos</a>
+                        <a href="#">Reportar una falla</a>
+                        <a href="#">Contacto</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pie-final d-flex flex-wrap
+                        justify-content-between gap-2">
+                <span>© 2026 Bosque y Jardín. Todos los derechos reservados.</span>
+                <span>Tu tienda de herramientas y maquinaria.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================
+         JAVASCRIPT DE DEMOSTRACIÓN
+         NO CONECTADO A LARAVEL
+    ========================= -->
+    <script>
+        // BÚSQUEDA DE EJEMPLO
+        document.getElementById('form-busqueda').addEventListener(
+            'submit',
+            function (evento) {
+                evento.preventDefault();
+
+                const texto = document.getElementById('busqueda').value.trim();
+
+                if (texto !== '') {
+                    alert('Esta es una demostración visual. La búsqueda real se conecta en Laravel.');
+                }
+            }
+        );
+
+        // BOTONES DE CARRITO DE EJEMPLO
+        document.querySelectorAll('.agregar-carrito').forEach(function (boton) {
+            boton.addEventListener('click', function () {
+                alert('Este botón es de demostración. El carrito real de SemaWeb conserva su funcionamiento en Laravel.');
+            });
+        });
+    </script>
+
+</body>
+</html>

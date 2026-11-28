@@ -1,0 +1,431 @@
+
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Catálogo - Bosque y Jardín</title>
+    <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="wrap">
+
+            <a href="/" class="brand">
+                <div class="logo">B&J</div>
+                <div class="brand-nombre">Bosque y Jardín</div>
+            </a>
+
+            <!-- MENÚ -->
+            <nav class="nav">
+
+                <a href="/">Inicio</a>
+                <a href="/productos">Productos</a>
+
+                @if (session('tipo_usuario') === 'cliente')
+
+                    <a href="/mis-pedidos">Mis pedidos</a>
+                    <a href="/reportar-falla">Reportar falla</a>
+
+                    <a href="/carrito" class="nav-carrito">
+                        <span class="nav-carrito-icono">🛒</span>
+                        <span class="nav-carrito-contador">0</span>
+                    </a>
+
+                    <span>Hola, {{ session('cliente_nombre') }}</span>
+
+                    <form method="POST" action="/logout" class="form-logout">
+                        @csrf
+                        <button type="submit" class="nav-logout">
+                            Cerrar sesión
+                        </button>
+                    </form>
+
+                @elseif (session('tipo_usuario') === 'empleado')
+
+                    <a href="/inventario">Inventario</a>
+                    <a href="/pedidos">Pedidos</a>
+                    <a href="/citas">Citas</a>
+                    <a href="/reportes">Reportes</a>
+
+                    <span>Hola, {{ session('empleado_nombre') }}</span>
+
+                    <form method="POST" action="/logout" class="form-logout">
+                        @csrf
+                        <button type="submit" class="nav-logout">
+                            Cerrar sesión
+                        </button>
+                    </form>
+
+                @else
+
+                    <a href="/reportar-falla">Reportar falla</a>
+                    <a href="/login">Iniciar sesión</a>
+
+                @endif
+
+            </nav>
+        </div>
+    </header>
+
+
+    <!-- CATÁLOGO DE PRODUCTOS -->
+    <main class="container productos-contenedor">
+
+        <section class="card section productos-seccion">
+
+            <h2 class="h2">Productos</h2>
+
+            <div class="productos-layout">
+
+                <!-- FILTROS -->
+                <aside class="filtros-productos">
+
+                    <div class="filtros-titulo">
+                        <h3>Filtrar por</h3>
+                    </div>
+
+                    <form method="GET" action="/productos">
+
+                        <!-- CONSERVAR BÚSQUEDA -->
+                        @if($buscar !== '')
+                            <input
+                                type="hidden"
+                                name="buscar"
+                                value="{{ $buscar }}">
+                        @endif
+
+                        <!-- PRECIO -->
+                        <div class="filtro-bloque">
+
+                            <h4>Precio</h4>
+
+                            <div class="filtro-precio">
+
+                                <input
+                                    type="number"
+                                    name="precio_min"
+                                    value="{{ $precioMin }}"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="Mínimo">
+
+                                <span>-</span>
+
+                                <input
+                                    type="number"
+                                    name="precio_max"
+                                    value="{{ $precioMax }}"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="Máximo">
+
+                            </div>
+                        </div>
+
+                        <!-- CATEGORÍA -->
+                        <div class="filtro-bloque">
+
+                            <h4>Categoría</h4>
+
+                            <select name="categoria">
+
+                                <option value="">Todas las categorías</option>
+
+                                @foreach($categorias as $categoriaItem)
+                                    <option
+                                        value="{{ $categoriaItem->id_categoria }}"
+                                        @selected($categoria == $categoriaItem->id_categoria)>
+                                        {{ $categoriaItem->nombre_categoria }}
+                                    </option>
+                                @endforeach
+
+                            </select>
+                        </div>
+
+                        <!-- MARCA -->
+                        <div class="filtro-bloque">
+
+                            <h4>Marca</h4>
+
+                            <select name="marca">
+
+                                <option value="">Todas las marcas</option>
+
+                                @foreach($marcas as $marcaItem)
+                                    <option
+                                        value="{{ $marcaItem }}"
+                                        @selected($marca == $marcaItem)>
+                                        {{ $marcaItem }}
+                                    </option>
+                                @endforeach
+
+                            </select>
+                        </div>
+
+                        <!-- BOTONES DE FILTROS -->
+                        <div class="filtros-botones">
+
+                            <button type="submit" class="btn">
+                                Aplicar filtros
+                            </button>
+
+                            <a href="/productos" class="btn-filtro-limpiar">
+                                Limpiar filtros
+                            </a>
+
+                        </div>
+
+                    </form>
+                </aside>
+
+
+                <!-- CATÁLOGO -->
+                <div class="catalogo-productos">
+
+                    <!-- BUSCADOR -->
+                    <div class="busqueda-productos">
+
+                        <input
+                            type="text"
+                            id="buscar-productos"
+                            placeholder="🔍 Buscar productos..."
+                            autocomplete="off">
+
+                        <div
+                            id="resultados-busqueda"
+                            class="resultados-busqueda">
+                        </div>
+
+                    </div>
+
+
+                    <!-- PRODUCTOS -->
+                    @if($productos->count() === 0)
+
+                        <div class="productos-sin-resultados">
+
+                            <div class="productos-sin-resultados-icono">
+                                🔍
+                            </div>
+
+                            <h3>No hay productos disponibles</h3>
+
+                            <p>
+                                No encontramos productos que coincidan
+                                con los filtros seleccionados.
+                            </p>
+
+                            <a href="/productos" class="btn">
+                                Ver todos los productos
+                            </a>
+
+                        </div>
+
+                    @else
+
+                        <div class="grid grid-3 products">
+
+                            @foreach($productos as $p)
+
+                                <!-- TARJETA DE PRODUCTO -->
+                                <article class="card tarjeta-producto">
+
+                                    <!-- INFORMACIÓN CLICABLE -->
+                                    <a
+                                        href="/productos/{{ $p->id_producto }}"
+                                        class="producto-enlace">
+
+                                        <!-- IMAGEN -->
+                                        <div class="thumb">
+
+                                            @if($p->imagen)
+
+                                                <img
+                                                    src="{{ asset('storage/'.$p->imagen) }}"
+                                                    alt="{{ $p->nombre }}">
+
+                                            @else
+
+                                                <span>Sin imagen</span>
+
+                                            @endif
+
+                                        </div>
+
+                                        <!-- NOMBRE -->
+                                        <h4>{{ $p->nombre }}</h4>
+
+                                        <!-- MARCA -->
+                                        <p class="small">
+                                            <strong>Marca:</strong>
+                                            {{ $p->marca ?? 'Sin definir' }}
+                                        </p>
+
+                                        <!-- CATEGORÍA -->
+                                        <p class="small">
+                                            <strong>Categoría:</strong>
+                                            {{ $p->categoria ?? 'Sin definir' }}
+                                        </p>
+
+                                        <!-- PRECIO Y STOCK -->
+                                        <div class="kv">
+
+                                            <div class="price">
+
+                                                @if(($p->descuento_porcentaje ?? 0) > 0)
+
+                                                    <del class="precio-original">
+                                                        ${{ number_format($p->precio, 2) }}
+                                                    </del>
+
+                                                    <span class="porcentaje-descuento">
+                                                        {{ $p->descuento_porcentaje }}% de descuento
+                                                    </span>
+
+                                                    <br>
+
+                                                    <span class="precio-descuento">
+                                                        ${{ number_format($p->precio * (1 - $p->descuento_porcentaje / 100), 2) }}
+                                                    </span>
+
+                                                @else
+
+                                                    ${{ number_format($p->precio, 2) }}
+
+                                                @endif
+
+                                            </div>
+
+                                            <div class="small">
+                                                Disponibles:
+                                                {{ $p->stock - $p->stock_reservado }}
+                                            </div>
+
+                                        </div>
+
+                                    </a>
+
+
+                                    <!-- BOTÓN DEL CARRITO -->
+                                    @if(session('tipo_usuario') !== 'empleado')
+
+                                        @if(($p->stock - $p->stock_reservado) > 0)
+
+                                            @if(session('tipo_usuario') === 'cliente')
+
+                                                <form
+                                                    method="POST"
+                                                    action="/carrito/agregar/{{ $p->id_producto }}"
+                                                    class="form-agregar-carrito">
+
+                                                    @csrf
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-agregar-carrito">
+                                                        🛒 Agregar al carrito
+                                                    </button>
+
+                                                </form>
+
+                                            @else
+
+                                                <a
+                                                    href="/login"
+                                                    class="btn btn-agregar-carrito btn-login-carrito">
+                                                    🛒 Añadir al carrito
+                                                </a>
+
+                                            @endif
+
+                                        @else
+
+                                            <div class="producto-agotado">
+                                                Producto agotado
+                                            </div>
+
+                                        @endif
+
+                                    @endif
+
+                                </article>
+
+                            @endforeach
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+        Boulevard Norte No. 51-B,
+        Col. Candelaria,
+        Comitán de Domínguez, Chiapas
+    </footer>
+
+
+    <!-- SCRIPTS -->
+    <script src="{{ asset('js/buscador-productos.js') }}"></script>
+    <script src="{{ asset('js/carrito.js') }}"></script>
+
+
+    <!--
+    ==================================================
+    NOTA PARA CSS - COMPAÑERO
+    ==================================================
+
+    Trabajar el diseño en:
+    public/css/styles.css
+
+    No colocar estilos directamente en las etiquetas HTML.
+
+    Clases principales que se pueden diseñar:
+    - .brand-nombre
+    - .form-logout
+    - .productos-contenedor
+    - .productos-seccion
+    - .productos-layout
+    - .filtros-productos
+    - .filtros-titulo
+    - .filtro-bloque
+    - .filtro-precio
+    - .filtros-botones
+    - .catalogo-productos
+    - .busqueda-productos
+    - .productos-sin-resultados
+    - .tarjeta-producto
+    - .producto-enlace
+    - .precio-original
+    - .porcentaje-descuento
+    - .precio-descuento
+    - .form-agregar-carrito
+    - .btn-agregar-carrito
+    - .btn-login-carrito
+    - .producto-agotado
+
+    Revisar también:
+    - Distribución de filtros y productos.
+    - Tamaño y ajuste de las imágenes.
+    - Colores y presentación de las ofertas.
+    - Espaciado de tarjetas y botones.
+    - Diseño adaptable a celular y computadora.
+
+    IMPORTANTE:
+    Mantener las funciones de Laravel, la búsqueda,
+    los filtros, los descuentos y el carrito.
+
+    ==================================================
+    -->
+
+</body>
+</html>

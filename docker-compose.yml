@@ -1,0 +1,44 @@
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: semaforo_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    container_name: semaforo_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: semaforo
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: semaforo
+      MYSQL_PASSWORD: semaforo
+      TZ: America/Mexico_City
+    ports:
+      - "3307:3306"
+    volumes:
+      - semaforo_mysql_data:/var/lib/mysql
+      - ./semaforo.sql:/docker-entrypoint-initdb.d/semaforo.sql
+
+  scheduler:
+    image: semaforo-app:latest
+    container_name: semaforo_scheduler
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+    command: php artisan schedule:work
+
+volumes:
+
+  semaforo_mysql_data:
