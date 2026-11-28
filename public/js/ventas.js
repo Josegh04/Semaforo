@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function () {
 
     /* ========================================
@@ -46,7 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
             } catch (error) {
 
                 console.error(error);
-
                 alert('Ocurrió un error al agregar el producto.');
 
             } finally {
@@ -126,6 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const id = fila.dataset.id;
             const precioUnitario = parseFloat(fila.dataset.precioUnitario);
+            const ivaPorcentaje = parseFloat(fila.dataset.ivaPorcentaje) || 0;
 
             const cantidadAnterior = parseInt(input.value);
             const cambio = parseInt(boton.dataset.cambio);
@@ -161,28 +160,86 @@ document.addEventListener('DOMContentLoaded', function () {
                     input.value = resultado.cantidad;
 
                     // ACTUALIZAR SUBTOTAL
-                    const subtotal = precioUnitario * resultado.cantidad;
+                    const subtotal = Math.round(
+                        precioUnitario * resultado.cantidad * 100
+                    ) / 100;
 
+                    // CALCULAR IVA
+                    const iva = Math.round(
+                        subtotal * (ivaPorcentaje / 100) * 100
+                    ) / 100;
+
+                    // CALCULAR TOTAL DEL PRODUCTO
+                    const totalProducto = subtotal + iva;
+
+                    // MOSTRAR SUBTOTAL
                     fila.querySelector('.subtotal-venta').textContent =
                         '$' + subtotal.toLocaleString('es-MX', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
                         });
 
-                    // ACTUALIZAR TOTAL
-                    let total = 0;
+                    // MOSTRAR IVA
+                    fila.querySelector('.iva-venta').innerHTML =
+                        ivaPorcentaje + ' %<br>$' +
+                        iva.toLocaleString('es-MX', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                    // MOSTRAR TOTAL DEL PRODUCTO
+                    fila.querySelector('.total-producto-venta').textContent =
+                        '$' + totalProducto.toLocaleString('es-MX', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                    // RECALCULAR RESUMEN GENERAL
+                    let subtotalGeneral = 0;
+                    let ivaGeneral = 0;
+                    let totalGeneral = 0;
 
                     document.querySelectorAll('.fila-venta').forEach(function (filaActual) {
 
                         const precio = parseFloat(filaActual.dataset.precioUnitario);
-                        const cantidad = parseInt(filaActual.querySelector('.cantidad-venta').value);
+                        const ivaPorcentajeActual =
+                            parseFloat(filaActual.dataset.ivaPorcentaje) || 0;
 
-                        total += precio * cantidad;
+                        const cantidad = parseInt(
+                            filaActual.querySelector('.cantidad-venta').value
+                        );
+
+                        const subtotalActual = Math.round(
+                            precio * cantidad * 100
+                        ) / 100;
+
+                        const ivaActual = Math.round(
+                            subtotalActual * (ivaPorcentajeActual / 100) * 100
+                        ) / 100;
+
+                        subtotalGeneral += subtotalActual;
+                        ivaGeneral += ivaActual;
+                        totalGeneral += subtotalActual + ivaActual;
 
                     });
 
+                    // ACTUALIZAR SUBTOTAL GENERAL
+                    document.getElementById('subtotal-venta').textContent =
+                        '$' + subtotalGeneral.toLocaleString('es-MX', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                    // ACTUALIZAR IVA GENERAL
+                    document.getElementById('iva-venta').textContent =
+                        '$' + ivaGeneral.toLocaleString('es-MX', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                    // ACTUALIZAR TOTAL GENERAL
                     document.getElementById('total-venta').textContent =
-                        '$' + total.toLocaleString('es-MX', {
+                        '$' + totalGeneral.toLocaleString('es-MX', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
                         });
@@ -209,8 +266,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 });
+
+
 /* ========================================
-FORMA DE PAGO DE LA VENTA
+   FORMA DE PAGO DE LA VENTA
 ======================================== */
 
 const formaPago = document.getElementById('forma_pago');
@@ -237,8 +296,10 @@ if (formaPago && contenedorReferencia && referenciaPago) {
     });
 
 }
+
+
 /* ========================================
-MOSTRAR AVISO DE VENTA
+   MOSTRAR AVISO DE VENTA
 ======================================== */
 
 function mostrarAvisoVenta(cantidadVenta) {

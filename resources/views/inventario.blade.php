@@ -72,43 +72,43 @@
 
                     @if (session('tipo_usuario') === 'cliente')
 
-                        <span class="usuario-saludo">
-                            Hola, {{ session('cliente_nombre') }}
-                        </span>
+                    <span class="usuario-saludo">
+                        Hola, {{ session('cliente_nombre') }}
+                    </span>
 
-                        <a href="/carrito" class="cart-wrap" aria-label="Carrito">
-                            <i class="bi bi-cart3"></i>
-                            <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
-                        </a>
+                    <a href="/carrito" class="cart-wrap" aria-label="Carrito">
+                        <i class="bi bi-cart3"></i>
+                        <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
+                    </a>
 
-                        <form method="POST" action="/logout">
-                            @csrf
+                    <form method="POST" action="/logout">
+                        @csrf
 
-                            <button type="submit" class="top-logout">
-                                Cerrar sesión
-                            </button>
-                        </form>
+                        <button type="submit" class="top-logout">
+                            Cerrar sesión
+                        </button>
+                    </form>
 
                     @elseif (session('tipo_usuario') === 'empleado')
 
-                        <span class="usuario-saludo">
-                            Hola, {{ session('empleado_nombre') }}
-                        </span>
+                    <span class="usuario-saludo">
+                        Hola, {{ session('empleado_nombre') }}
+                    </span>
 
-                        <form method="POST" action="/logout">
-                            @csrf
+                    <form method="POST" action="/logout">
+                        @csrf
 
-                            <button type="submit" class="top-logout">
-                                Cerrar sesión
-                            </button>
-                        </form>
+                        <button type="submit" class="top-logout">
+                            Cerrar sesión
+                        </button>
+                    </form>
 
                     @else
 
-                        <a href="/login" class="top-link">
-                            <i class="bi bi-person-fill"></i>
-                            Iniciar sesión
-                        </a>
+                    <a href="/login" class="top-link">
+                        <i class="bi bi-person-fill"></i>
+                        Iniciar sesión
+                    </a>
 
                     @endif
 
@@ -144,69 +144,69 @@
 
                     @if (session('tipo_usuario') === 'cliente')
 
-                        <li>
-                            <a href="/mis-pedidos">
-                                Mis pedidos
-                            </a>
-                        </li>
+                    <li>
+                        <a href="/mis-pedidos">
+                            Mis pedidos
+                        </a>
+                    </li>
 
-                        <li>
-                            <a href="/reportar-falla">
-                                Reportar falla
-                            </a>
-                        </li>
+                    <li>
+                        <a href="/reportar-falla">
+                            Reportar falla
+                        </a>
+                    </li>
 
                     @elseif (session('tipo_usuario') === 'empleado')
 
-                        @if (session('empleado_puesto') === 'Administrador')
+                    @if (session('empleado_puesto') === 'Administrador')
 
-                            <li>
-                                <a href="/inventario" class="active">
-                                    Inventario
-                                </a>
-                            </li>
+                    <li>
+                        <a href="/inventario" class="active">
+                            Inventario
+                        </a>
+                    </li>
 
-                            <li>
-                                <a href="/pedidos">
-                                    Pedidos
-                                </a>
-                            </li>
+                    <li>
+                        <a href="/pedidos">
+                            Pedidos
+                        </a>
+                    </li>
 
-                            <li>
-                                <a href="/citas">
-                                    Citas
-                                </a>
-                            </li>
+                    <li>
+                        <a href="/citas">
+                            Citas
+                        </a>
+                    </li>
 
-                            <li>
-                                <a href="/reportes">
-                                    Reportes
-                                </a>
-                            </li>
+                    <li>
+                        <a href="/reportes">
+                            Reportes
+                        </a>
+                    </li>
 
-                        @elseif (session('empleado_puesto') === 'Vendedor')
+                    @elseif (session('empleado_puesto') === 'Vendedor')
 
-                            <li>
-                                <a href="/venta">
-                                    Venta actual
-                                </a>
-                            </li>
+                    <li>
+                        <a href="/venta">
+                            Venta actual
+                        </a>
+                    </li>
 
-                            <li>
-                                <a href="/ventas">
-                                    Ventas
-                                </a>
-                            </li>
+                    <li>
+                        <a href="/ventas">
+                            Ventas
+                        </a>
+                    </li>
 
-                        @endif
+                    @endif
 
                     @else
 
-                        <li>
-                            <a href="/reportar-falla">
-                                Reportar falla
-                            </a>
-                        </li>
+                    <li>
+                        <a href="/reportar-falla">
+                            Reportar falla
+                        </a>
+                    </li>
 
                     @endif
 
@@ -257,10 +257,10 @@
 
             @if (session('success'))
 
-                <div class="inv-alerta">
-                    <i class="bi bi-check-circle-fill"></i>
-                    {{ session('success') }}
-                </div>
+            <div class="inv-alerta">
+                <i class="bi bi-check-circle-fill"></i>
+                {{ session('success') }}
+            </div>
 
             @endif
 
@@ -365,7 +365,7 @@
                                 <th>Precio</th>
 
                                 <th>Descuento</th>
-
+                                <th>IVA</th>
                                 <th>Estado</th>
 
                                 <th>Stock</th>
@@ -381,142 +381,161 @@
 
                             @forelse ($productos as $p)
 
-                                <tr>
+                            <tr>
 
 
-                                    <!-- IMAGEN -->
+                                <!-- IMAGEN -->
 
-                                    <td>
+                                <td>
 
-                                        <div class="inv-img">
+                                    <div class="inv-img">
 
-                                            @if ($p->imagen)
+                                        @if ($p->imagen)
 
-                                                <img
-                                                    src="{{ asset('storage/'.$p->imagen) }}"
-                                                    alt="{{ $p->nombre }}">
-
-                                            @else
-
-                                                <i class="bi bi-image"></i>
-
-                                            @endif
-
-                                        </div>
-
-                                    </td>
-
-
-                                    <!-- PRODUCTO -->
-
-                                    <td class="inv-left">
-
-                                        <span class="inv-nombre">
-                                            {{ $p->nombre }}
-                                        </span>
-
-                                    </td>
-
-
-                                    <!-- CATEGORÍA -->
-
-                                    <td>
-                                        {{ $p->categoria }}
-                                    </td>
-
-
-                                    <!-- PRECIO -->
-
-                                    <td>
-
-                                        <strong>
-                                            ${{ number_format($p->precio, 2) }}
-                                        </strong>
-
-                                    </td>
-
-
-                                    <!-- DESCUENTO -->
-
-                                    <td>
-
-                                        @if (($p->descuento_porcentaje ?? 0) > 0)
-
-                                            <span class="inv-desc">
-                                                {{ $p->descuento_porcentaje }}% de descuento
-                                            </span>
+                                        <img
+                                            src="{{ asset('storage/'.$p->imagen) }}"
+                                            alt="{{ $p->nombre }}">
 
                                         @else
 
-                                            <span class="inv-sin">
-                                                Sin descuento
-                                            </span>
+                                        <i class="bi bi-image"></i>
 
                                         @endif
 
-                                    </td>
+                                    </div>
+
+                                </td>
 
 
-                                    <!-- ESTADO -->
+                                <!-- PRODUCTO -->
 
-                                    <td>
+                                <td class="inv-left">
 
-                                        <span class="inv-estado inv-estado-{{ \Illuminate\Support\Str::slug($p->estado) }}">
-                                            {{ $p->estado }}
-                                        </span>
+                                    <span class="inv-nombre">
+                                        {{ $p->nombre }}
+                                    </span>
 
-                                    </td>
-
-
-                                    <!-- STOCK -->
-
-                                    <td>
-
-                                        <strong>
-                                            {{ $p->stock }}
-                                        </strong>
-
-                                    </td>
+                                </td>
 
 
-                                    <!-- ACCIÓN -->
+                                <!-- CATEGORÍA -->
 
-                                    <td>
-
-                                        <a
-                                            href="/inventario/editar/{{ $p->id_producto }}"
-                                            class="inv-btn-editar">
-
-                                            <i class="bi bi-pencil-fill"></i>
-
-                                            Actualizar
-
-                                        </a>
-
-                                    </td>
+                                <td>
+                                    {{ $p->categoria }}
+                                </td>
 
 
-                                </tr>
+                                <!-- PRECIO -->
+
+                                <td>
+
+                                    <strong>
+                                        ${{ number_format($p->precio, 2) }}
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- DESCUENTO -->
+
+                                <td>
+
+                                    @if (($p->descuento_porcentaje ?? 0) > 0)
+
+                                    <span class="inv-desc">
+                                        {{ $p->descuento_porcentaje }}% de descuento
+                                    </span>
+
+                                    @else
+
+                                    <span class="inv-sin">
+                                        Sin descuento
+                                    </span>
+
+                                    @endif
+
+                                </td>
+                                <!-- IVA -->
+
+                                <td>
+
+                                    @if (($p->iva_porcentaje ?? 0) > 0)
+
+                                    <span class="inv-desc">
+                                        {{ $p->iva_porcentaje }} % de IVA
+                                    </span>
+
+                                    @else
+
+                                    <span class="inv-sin">
+                                        Sin IVA (0 %)
+                                    </span>
+
+                                    @endif
+
+                                </td>
+
+
+                                <!-- ESTADO -->
+
+                                <td>
+
+                                    <span class="inv-estado inv-estado-{{ \Illuminate\Support\Str::slug($p->estado) }}">
+                                        {{ $p->estado }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- STOCK -->
+
+                                <td>
+
+                                    <strong>
+                                        {{ $p->stock }}
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- ACCIÓN -->
+
+                                <td>
+
+                                    <a
+                                        href="/inventario/editar/{{ $p->id_producto }}"
+                                        class="inv-btn-editar">
+
+                                        <i class="bi bi-pencil-fill"></i>
+
+                                        Actualizar
+
+                                    </a>
+
+                                </td>
+
+
+                            </tr>
 
                             @empty
 
-                                <tr>
+                            <tr>
 
-                                    <td colspan="8" class="inv-vacio">
+                                <td colspan="9" class="inv-vacio">
 
-                                        <i class="bi bi-box-seam"></i>
+                                    <i class="bi bi-box-seam"></i>
 
-                                        <strong>
-                                            No hay productos registrados
-                                        </strong>
+                                    <strong>
+                                        No hay productos registrados
+                                    </strong>
 
-                                        <span>
-                                            Agrega un producto para comenzar a administrar el inventario.
-                                        </span>
+                                    <span>
+                                        Agrega un producto para comenzar a administrar el inventario.
+                                    </span>
 
-                                    </td>
+                                </td>
 
-                                </tr>
+                            </tr>
 
                             @endforelse
 

@@ -291,6 +291,8 @@
                                 <th>Cantidad</th>
                                 <th>Precio unitario</th>
                                 <th>Subtotal</th>
+                                <th>IVA</th>
+                                <th>Total</th>
                             </tr>
                         </thead>
 
@@ -300,6 +302,15 @@
 
                             @php
                             $pct = $detalle->descuento_porcentaje ?? 0;
+
+                            /* PORCENTAJE DE IVA */
+                            $ivaPorcentaje = $detalle->iva_porcentaje ?? 0;
+
+                            /* IVA DEL PRODUCTO */
+                            $ivaProducto = $detalle->iva ?? 0;
+
+                            /* TOTAL DEL PRODUCTO CON IVA */
+                            $totalProducto = round($detalle->subtotal + $ivaProducto, 2);
                             @endphp
 
                             <tr>
@@ -355,9 +366,28 @@
 
                                 </td>
 
+                                <!-- SUBTOTAL -->
                                 <td>
                                     <strong>
                                         ${{ number_format($detalle->subtotal, 2) }}
+                                    </strong>
+                                </td>
+
+                                <!-- IVA -->
+                                <td>
+                                    <span>
+                                        {{ $ivaPorcentaje }}%
+                                    </span>
+
+                                    <strong>
+                                        ${{ number_format($ivaProducto, 2) }}
+                                    </strong>
+                                </td>
+
+                                <!-- TOTAL CON IVA -->
+                                <td>
+                                    <strong>
+                                        ${{ number_format($totalProducto, 2) }}
                                     </strong>
                                 </td>
 
@@ -370,17 +400,39 @@
                         <tfoot>
 
                             <tr>
+                                <td colspan="4" class="pr-blank"></td>
 
-                                <td colspan="3" class="pr-blank"></td>
+                                <td class="pr-tl">
+                                    Subtotal:
+                                </td>
+
+                                <td colspan="2" class="pr-tv">
+                                    ${{ number_format($pedido->subtotal, 2) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="4" class="pr-blank"></td>
+
+                                <td class="pr-tl">
+                                    IVA:
+                                </td>
+
+                                <td colspan="2" class="pr-tv">
+                                    ${{ number_format($pedido->iva, 2) }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="4" class="pr-blank"></td>
 
                                 <td class="pr-tl">
                                     Total del pedido:
                                 </td>
 
-                                <td class="pr-tv">
+                                <td colspan="2" class="pr-tv">
                                     ${{ number_format($pedido->total, 2) }}
                                 </td>
-
                             </tr>
 
                         </tfoot>
@@ -405,14 +457,27 @@
                     <strong>Pago pendiente</strong>
 
                     <p>
+                        @if ($pedido->forma_pago === 'Transferencia')
+                        Realiza la transferencia dentro de las próximas
+                        24 horas para conservar la reserva de tus productos.
+                        @else
                         Realiza el pago en la tienda dentro de las próximas
                         24 horas para conservar la reserva de tus productos.
+                        @endif
                     </p>
 
                     <p>
                         Si el pago no se realiza dentro del plazo, el pedido
                         podrá cancelarse y los productos volverán a estar disponibles.
                     </p>
+                    @if ($pedido->forma_pago === 'Transferencia')
+                    <a href="/pedido/{{ $pedido->id }}/transferencia"
+                        class="btn btn-success"
+                        target="_blank">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        Descargar instrucciones de transferencia
+                    </a>
+                    @endif
 
                 </div>
 

@@ -6472,24 +6472,35 @@ body.pagina-inicio {
     }
 }
 
-/* ---- Vista previa de imagen al agregar producto ---- */
+/* ---- Vista previa de imágenes al agregar producto ---- */
 
-.pagina-agregar-producto .ap-preview-imagen {
+.pagina-agregar-producto .ap-preview-imagenes {
     width: 100%;
-    height: 250px;
+    min-height: 250px;
     margin-bottom: 20px;
     padding: 12px;
     border: 2px dashed #b9c8bf;
     border-radius: 10px;
     background: #f6f8f7;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
     align-items: center;
-    justify-content: center;
     overflow: hidden;
 }
 
-.pagina-agregar-producto #preview-imagen {
-    display: block;
+.pagina-agregar-producto .preview-imagen-item {
+    height: 150px;
+    padding: 8px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagina-agregar-producto .preview-imagen-item img {
     max-width: 100%;
     max-height: 100%;
     width: auto;
@@ -6498,6 +6509,7 @@ body.pagina-inicio {
 }
 
 .pagina-agregar-producto #mensaje-preview-imagen {
+    grid-column: 1 / -1;
     text-align: center;
     color: #7a8680;
 }
@@ -6508,6 +6520,98 @@ body.pagina-inicio {
 }
 
 .pagina-agregar-producto #mensaje-preview-imagen p {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+/* =====================================================
+   IMÁGENES - EDITAR PRODUCTO
+===================================================== */
+
+.pagina-editar-producto .ap-imagenes-actuales {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.pagina-editar-producto .ap-imagen-actual {
+    padding: 10px;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    background: #f6f8f7;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pagina-editar-producto .ap-imagen-actual img {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 7px;
+}
+
+.pagina-editar-producto .ap-imagen-actual label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #59665e;
+    cursor: pointer;
+}
+
+.pagina-editar-producto .ap-imagen-actual input[type="checkbox"] {
+    accent-color: #198754;
+}
+
+.pagina-editar-producto .ap-preview-imagenes {
+    width: 100%;
+    min-height: 180px;
+    margin-bottom: 20px;
+    padding: 12px;
+    border: 2px dashed #b9c8bf;
+    border-radius: 10px;
+    background: #f6f8f7;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+    align-items: center;
+    overflow: hidden;
+}
+
+.pagina-editar-producto .preview-imagen-item {
+    height: 150px;
+    padding: 8px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagina-editar-producto .preview-imagen-item img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.pagina-editar-producto #mensaje-preview-imagen {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #7a8680;
+}
+
+.pagina-editar-producto #mensaje-preview-imagen i {
+    font-size: 55px;
+    color: #aab8af;
+}
+
+.pagina-editar-producto #mensaje-preview-imagen p {
     margin: 8px 0 0;
     font-size: 14px;
 }
@@ -11333,4 +11437,439 @@ body.pagina-inicio {
 
 #modalCategoria button:hover {
     filter: brightness(0.95);
+}
+
+/* =====================================================
+   GALERÍA DE IMÁGENES - DETALLE DE PRODUCTO
+===================================================== */
+
+.pagina-producto-detalle .prd-gal {
+    flex-direction: column;
+    gap: 12px;
+    padding: 55px 18px 14px;
+}
+
+/* IMAGEN PRINCIPAL */
+
+.pagina-producto-detalle #prd-imagen-principal {
+    flex: 1;
+    min-height: 0;
+    max-width: 100%;
+    max-height: calc(100% - 80px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* CONTENEDOR DE MINIATURAS */
+
+.pagina-producto-detalle .prd-miniaturas {
+    width: 100%;
+    min-height: 65px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 5px;
+}
+
+/* BOTONES DE MINIATURAS */
+
+.pagina-producto-detalle .prd-miniatura {
+    flex: 0 0 65px;
+    width: 65px;
+    height: 58px;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #dce5df;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* IMÁGENES PEQUEÑAS */
+
+.pagina-producto-detalle .prd-miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* MINIATURA SELECCIONADA */
+
+.pagina-producto-detalle .prd-miniatura.activa {
+    border: 2px solid #198754;
+    background: #f0f8f3;
+}
+
+.pagina-producto-detalle .prd-miniatura:hover {
+    border-color: #198754;
+}
+/* ========================================
+   FOTOGRAFÍAS ADJUNTADAS EN REPORTES
+======================================== */
+
+.modal-reporte-fotografias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0 20px;
+}
+
+.modal-reporte-fotografias img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+}
+/* =====================================================
+   MODAL DETALLE DE REPORTE - NUEVO DISEÑO
+===================================================== */
+
+/* TARJETA PRINCIPAL */
+.pagina-reportes #modal-reporte .modal-reporte-contenido {
+    max-width: 760px;
+    max-height: 92vh;
+    padding: 30px;
+    border-radius: 18px;
+}
+
+/* ENCABEZADO */
+.pagina-reportes .rp-modal-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 20px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e5ece7;
+}
+
+.pagina-reportes .rp-modal-encabezado h2 {
+    margin: 5px 0 0;
+    color: #104b32;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.pagina-reportes .rp-modal-subtitulo {
+    color: #718278;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+/* BOTÓN CERRAR */
+.pagina-reportes #modal-reporte .modal-reporte-cerrar {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #eef3ef;
+    color: #244332;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.pagina-reportes #modal-reporte .modal-reporte-cerrar:hover {
+    background: #d92c2c;
+    color: white;
+}
+
+/* SECCIONES */
+.pagina-reportes .rp-modal-seccion {
+    padding: 18px 0;
+    border-bottom: 1px solid #e8eee9;
+}
+
+.pagina-reportes .rp-modal-seccion h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    color: #145337;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.pagina-reportes .rp-modal-seccion h3 i {
+    font-size: 18px;
+}
+
+/* INFORMACIÓN EN DOS COLUMNAS */
+.pagina-reportes .rp-modal-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pagina-reportes .rp-modal-info-grid .modal-reporte-dato {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 14px;
+    margin: 0;
+    border: 1px solid #e6ede8;
+    border-radius: 10px;
+    background: #f8faf8;
+}
+
+.pagina-reportes .rp-modal-info-grid .modal-reporte-dato strong {
+    color: #718278;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pagina-reportes .rp-modal-info-grid .modal-reporte-dato span {
+    color: #20372a;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* EQUIPO */
+.pagina-reportes .rp-modal-equipo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f8faf8;
+}
+
+.pagina-reportes .rp-modal-equipo .modal-reporte-imagen {
+    flex: 0 0 130px;
+    width: 130px;
+    height: 110px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1px solid #e6ede8;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.pagina-reportes .rp-modal-equipo .modal-reporte-imagen img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.pagina-reportes .rp-modal-equipo-nombre {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pagina-reportes .rp-modal-equipo-nombre span {
+    color: #718278;
+    font-size: 12px;
+}
+
+.pagina-reportes .rp-modal-equipo-nombre strong {
+    color: #20372a;
+    font-size: 16px;
+}
+
+/* DESCRIPCIÓN DE LA FALLA */
+.pagina-reportes .rp-modal-problema {
+    padding: 18px;
+    margin-top: 16px;
+    border: 1px solid #f0dfb9;
+    border-radius: 12px;
+    background: #fffaf0;
+}
+
+.pagina-reportes .rp-modal-problema h3 {
+    color: #95651b;
+}
+
+.pagina-reportes .rp-modal-problema p {
+    margin: 0;
+    color: #493d2b;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* GALERÍA DE FOTOGRAFÍAS */
+.pagina-reportes .modal-reporte-fotografias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0;
+}
+
+.pagina-reportes .modal-reporte-fotografias img {
+    width: 145px;
+    height: 125px;
+    object-fit: cover;
+    border: 1px solid #dfe8e1;
+    border-radius: 10px;
+    background: #f5f7f5;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.pagina-reportes .modal-reporte-fotografias img:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .13);
+}
+
+.pagina-reportes .rp-modal-sin-fotos {
+    margin: 0;
+    color: #7a887f;
+    font-size: 13px;
+    font-style: italic;
+}
+
+/* SELECTOR DE ESTADO */
+.pagina-reportes .rp-modal-estado select {
+    width: 100%;
+    min-width: 0;
+}
+
+/* BOTONES INFERIORES */
+.pagina-reportes #modal-reporte .rp-modal-botones {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 22px;
+}
+
+.pagina-reportes #modal-reporte .rp-btn-modal {
+    min-height: 43px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pagina-reportes #modal-reporte .rp-btn-modal-out {
+    background: #eaf2ec;
+    color: #145337;
+}
+
+.pagina-reportes #modal-reporte .rp-btn-modal-out:hover {
+    background: #d8e8dc;
+    color: #10432b;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+@media (max-width: 600px) {
+
+    .pagina-reportes #modal-reporte .modal-reporte-contenido {
+        padding: 22px 17px;
+        max-height: 94vh;
+    }
+
+    .pagina-reportes .rp-modal-encabezado h2 {
+        font-size: 21px;
+    }
+
+    .pagina-reportes .rp-modal-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pagina-reportes .rp-modal-equipo {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .pagina-reportes .rp-modal-equipo .modal-reporte-imagen {
+        flex-basis: 100px;
+        width: 100px;
+        height: 95px;
+    }
+
+    .pagina-reportes .modal-reporte-fotografias img {
+        width: calc(50% - 7px);
+        height: 115px;
+    }
+
+    .pagina-reportes #modal-reporte .rp-modal-botones {
+        flex-direction: column;
+    }
+
+    .pagina-reportes #modal-reporte .rp-btn-modal {
+        width: 100%;
+    }
+}
+/* =========================================
+   VISTA PREVIA DE PRECIO, DESCUENTO E IVA
+========================================= */
+
+.ap-preview-desc {
+    width: 100%;
+    padding: 22px 25px;
+    background: #f5f9f5;
+    border: 1px solid #dce9dc;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.ap-preview-desc label {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #245c35;
+    margin-bottom: 15px;
+}
+
+.ap-preview-desc p {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 9px 0;
+    color: #444;
+    font-size: 14px;
+}
+
+.ap-preview-desc p span {
+    font-weight: 600;
+    color: #263b2b;
+    text-align: right;
+}
+
+.ap-preview-desc h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    border-top: 1px solid #dce9dc;
+    padding-top: 14px;
+    margin: 15px 0 0;
+    color: #245c35;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.ap-preview-desc h3 span {
+    text-align: right;
+}
+
+@media (max-width: 576px) {
+    .ap-preview-desc {
+        padding: 18px;
+    }
+
+    .ap-preview-desc p {
+        font-size: 13px;
+    }
+
+    .ap-preview-desc h3 {
+        font-size: 17px;
+    }
 }

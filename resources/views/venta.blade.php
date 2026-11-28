@@ -167,6 +167,8 @@
                                         <th>Precio</th>
                                         <th>Cantidad</th>
                                         <th>Subtotal</th>
+                                        <th>IVA</th>
+                                        <th>Total</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
@@ -175,7 +177,8 @@
                                     @foreach ($productosVenta as $p)
                                     <tr class="fila-venta"
                                         data-id="{{ $p['id_producto'] }}"
-                                        data-precio-unitario="{{ $p['precio'] * (1 - $p['descuento_porcentaje'] / 100) }}">
+                                        data-precio-unitario="{{ $p['precio'] * (1 - $p['descuento_porcentaje'] / 100) }}"
+                                        data-iva-porcentaje="{{ $p['iva_porcentaje'] }}">
 
                                         <td>
                                             <div class="vt-img">
@@ -243,6 +246,16 @@
                                             ${{ number_format($p['subtotal'], 2) }}
                                         </td>
 
+                                        <td class="iva-venta">
+                                            {{ $p['iva_porcentaje'] }} %
+                                            <br>
+                                            ${{ number_format($p['iva'], 2) }}
+                                        </td>
+
+                                        <td class="total-producto-venta">
+                                            ${{ number_format($p['total'], 2) }}
+                                        </td>
+
                                         <td>
                                             <form method="POST"
                                                 action="/venta/eliminar/{{ $p['id_producto'] }}"
@@ -288,6 +301,20 @@
                     </header>
 
                     <div class="vt-resumen-body">
+
+                        <div class="vt-fila">
+                            <span>Subtotal:</span>
+                            <span id="subtotal-venta">
+                                ${{ number_format(array_sum(array_column($productosVenta, 'subtotal')), 2) }}
+                            </span>
+                        </div>
+
+                        <div class="vt-fila">
+                            <span>IVA:</span>
+                            <span id="iva-venta">
+                                ${{ number_format(array_sum(array_column($productosVenta, 'iva')), 2) }}
+                            </span>
+                        </div>
 
                         <div class="vt-fila total">
                             <span>Total:</span>

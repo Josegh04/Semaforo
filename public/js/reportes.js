@@ -64,6 +64,47 @@ document.addEventListener('DOMContentLoaded', function () {
                 imagenModal.style.display = 'none';
             }
 
+            /* ========================================
+               MOSTRAR FOTOGRAFÍAS DE LA FALLA
+            ======================================== */
+
+            const contenedorFotografias =
+                document.getElementById('modal-fotografias');
+
+            contenedorFotografias.innerHTML = '';
+            contenedorFotografias.style.display = 'none';
+
+            fetch('/reportes/' + idReporteActual + '/imagenes')
+                .then(response => {
+
+                    if (!response.ok) {
+                        throw new Error('No se pudieron cargar las fotografías.');
+                    }
+
+                    return response.json();
+                })
+                .then(imagenes => {
+
+                    if (imagenes.length > 0) {
+
+                        contenedorFotografias.style.display = 'flex';
+
+                        imagenes.forEach(imagen => {
+
+                            const foto = document.createElement('img');
+
+                            foto.src = imagen.url;
+                            foto.alt = 'Fotografía de la falla';
+
+                            contenedorFotografias.appendChild(foto);
+                        });
+                    }
+                })
+                .catch(error => {
+
+                    console.error('Error al cargar las fotografías:', error);
+                });
+
             document.getElementById('modal-descripcion').textContent =
                 this.dataset.descripcion;
 

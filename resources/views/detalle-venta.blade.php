@@ -22,13 +22,22 @@
 <body class="pagina-inicio pagina-detalle-venta">
 
     @php
+    // SUBTOTAL ORIGINAL ANTES DE DESCUENTOS
     $subtotalOriginal = 0;
 
     foreach ($detalles as $d) {
-    $subtotalOriginal += (float) $d->precio_unitario * (int) $d->cantidad;
+    $subtotalOriginal +=
+    (float) $d->precio_unitario * (int) $d->cantidad;
     }
 
-    $descuentos = max(0, $subtotalOriginal - (float) $venta->total);
+    // SUBTOTAL DESPUÉS DE DESCUENTOS
+    $subtotal = (float) ($venta->subtotal ?? 0);
+
+    // DESCUENTOS APLICADOS
+    $descuentos = max(0, $subtotalOriginal - $subtotal);
+
+    // IVA TOTAL DE LA VENTA
+    $ivaTotal = (float) ($venta->iva ?? 0);
     @endphp
 
     <!-- ========== ENCABEZADO OFICIAL ========== -->
@@ -256,6 +265,11 @@
                         </span>
                     </div>
 
+                    <p class="tk-prod-desc">
+                        IVA ({{ $detalle->iva_porcentaje }}%):
+                        ${{ number_format($detalle->iva, 2) }}
+                    </p>
+
                     @if($descTk > 0)
                     <p class="tk-prod-desc">
                         Precio original ${{ number_format($detalle->precio_unitario, 2) }}
@@ -268,11 +282,11 @@
                 @endforeach
 
                 <hr class="tk-linea">
-
                 <!-- TOTALES -->
+
                 <div class="tk-fila">
                     <span>Subtotal:</span>
-                    <span>${{ number_format($subtotalOriginal, 2) }}</span>
+                    <span>${{ number_format($subtotal, 2) }}</span>
                 </div>
 
                 @if($descuentos > 0)
@@ -281,6 +295,11 @@
                     <span>-${{ number_format($descuentos, 2) }}</span>
                 </div>
                 @endif
+
+                <div class="tk-fila">
+                    <span>IVA:</span>
+                    <span>${{ number_format($ivaTotal, 2) }}</span>
+                </div>
 
                 <hr class="tk-linea-doble">
 
@@ -389,6 +408,7 @@
                                         <th>Descuento</th>
                                         <th>Precio final</th>
                                         <th>Subtotal</th>
+                                        <th>IVA</th>
                                     </tr>
                                 </thead>
 
@@ -435,11 +455,14 @@
                                         <td>
                                             ${{ number_format($precioFinal, 2) }}
                                         </td>
+                                        <td>
+                                            <strong>${{ number_format($detalle->subtotal, 2) }}</strong>
+                                        </td>
 
                                         <td>
-                                            <strong>
-                                                ${{ number_format($detalle->subtotal, 2) }}
-                                            </strong>
+                                            <strong>{{ $detalle->iva_porcentaje }}%</strong>
+                                            <br>
+                                            ${{ number_format($detalle->iva, 2) }}
                                         </td>
                                     </tr>
 
@@ -485,7 +508,7 @@
                         <div class="dv-resumen-body">
 
                             <div class="dv-fila">
-                                <span>Subtotal:</span>
+                                <span>Subtotal original:</span>
                                 <span>
                                     ${{ number_format($subtotalOriginal, 2) }}
                                 </span>
@@ -493,9 +516,22 @@
 
                             <div class="dv-fila">
                                 <span>Descuentos:</span>
-
                                 <span class="g">
                                     {{ $descuentos > 0 ? '-' : '' }}${{ number_format($descuentos, 2) }}
+                                </span>
+                            </div>
+
+                            <div class="dv-fila">
+                                <span>Subtotal:</span>
+                                <span>
+                                    ${{ number_format($subtotal, 2) }}
+                                </span>
+                            </div>
+
+                            <div class="dv-fila">
+                                <span>IVA:</span>
+                                <span>
+                                    ${{ number_format($ivaTotal, 2) }}
                                 </span>
                             </div>
 
@@ -503,7 +539,6 @@
 
                             <div class="dv-fila total">
                                 <span>Total:</span>
-
                                 <span>
                                     ${{ number_format($venta->total, 2) }}
                                 </span>

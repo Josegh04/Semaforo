@@ -239,7 +239,11 @@
             $subtotalSinDescuento += $d->precio * $d->cantidad;
             }
 
-            $descuentoTotal = max(0, $subtotalSinDescuento - $total);
+            /* CALCULAR DESCUENTO TOTAL */
+
+            $descuentoTotal = max(0, $subtotalSinDescuento - $subtotal);
+
+            /* CONTAR UNIDADES */
 
             $cantidadUnidades = $detalles->sum('cantidad');
             @endphp
@@ -264,15 +268,37 @@
                         @php
                         $pct = $detalle->descuento_porcentaje ?? 0;
 
+                        /* PRECIO CON DESCUENTO */
+
                         $precioUni = round(
                         $detalle->precio * (1 - $pct / 100),
                         2
                         );
 
-                        $subtotal = round(
+                        /* SUBTOTAL DEL PRODUCTO SIN IVA */
+
+                        $subtotalProducto = round(
                         $precioUni * $detalle->cantidad,
                         2
                         );
+
+                        /* CALCULAR IVA */
+
+                        $ivaPorcentaje = $detalle->iva_porcentaje ?? 0;
+
+                        $ivaProducto = round(
+                        $subtotalProducto * ($ivaPorcentaje / 100),
+                        2
+                        );
+
+                        /* TOTAL DEL PRODUCTO CON IVA */
+
+                        $totalProducto = round(
+                        $subtotalProducto + $ivaProducto,
+                        2
+                        );
+
+                        /* PRECIO ORIGINAL */
 
                         $original = $detalle->precio * $detalle->cantidad;
                         @endphp
@@ -302,12 +328,12 @@
                                 <h3>{{ $detalle->nombre }}</h3>
 
                             </div>
-
                             <!-- PRECIO -->
                             <div class="ci-price">
 
+                                <!-- SUBTOTAL DEL PRODUCTO -->
                                 <strong class="ci-total">
-                                    ${{ number_format($subtotal, 2) }}
+                                    ${{ number_format($subtotalProducto, 2) }}
                                 </strong>
 
                                 @if ($detalle->cantidad > 1)
@@ -316,6 +342,7 @@
                                 </small>
                                 @endif
 
+                                <!-- DESCUENTO -->
                                 @if ($pct > 0)
 
                                 <div class="ci-old">
@@ -331,6 +358,18 @@
                                 </div>
 
                                 @endif
+
+                                <!-- IVA -->
+                                <small>
+                                    IVA ({{ $ivaPorcentaje }}%):
+                                    ${{ number_format($ivaProducto, 2) }}
+                                </small>
+
+                                <!-- TOTAL CON IVA -->
+                                <small>
+                                    Total con IVA:
+                                    ${{ number_format($totalProducto, 2) }}
+                                </small>
 
                             </div>
 
@@ -413,46 +452,52 @@
 
                     <div class="sum-body">
 
+                        <!-- SUBTOTAL ORIGINAL -->
                         <div class="sum-row">
                             <span>Subtotal:</span>
-
                             <span>
                                 ${{ number_format($subtotalSinDescuento, 2) }}
                             </span>
                         </div>
 
+                        <!-- DESCUENTO -->
                         <div class="sum-row">
-
                             <span>Descuento:</span>
-
                             <span class="desc">
                                 {{ $descuentoTotal > 0 ? '-' : '' }}${{ number_format($descuentoTotal, 2) }}
                             </span>
+                        </div>
 
+                        <!-- SUBTOTAL CON DESCUENTO -->
+                        <div class="sum-row">
+                            <span>Subtotal con descuento:</span>
+                            <span>
+                                ${{ number_format($subtotal, 2) }}
+                            </span>
+                        </div>
+
+                        <!-- IVA -->
+                        <div class="sum-row">
+                            <span>IVA:</span>
+                            <span>
+                                ${{ number_format($ivaTotal, 2) }}
+                            </span>
                         </div>
 
                         <hr>
 
+                        <!-- TOTAL -->
                         <div class="sum-row total">
-
                             <span>Total:</span>
-
                             <span>
                                 ${{ number_format($total, 2) }}
                             </span>
-
                         </div>
 
-                        <a
-                            href="/pedido/confirmar"
-                            class="btn-continuar">
-
+                        <a href="/pedido/confirmar" class="btn-continuar">
                             <i class="bi bi-check-circle"></i>
-
                             Realizar pedido
-
                             <i class="bi bi-chevron-right"></i>
-
                         </a>
 
                     </div>

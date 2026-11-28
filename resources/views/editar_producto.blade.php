@@ -189,65 +189,90 @@
 
                 <div class="ap-grid">
 
-                    <!-- ===== IMAGEN DEL PRODUCTO ===== -->
+
+                    <!-- ===== IMÁGENES DEL PRODUCTO ===== -->
                     <section class="ap-card">
 
                         <header class="ap-head">
                             <i class="bi bi-camera-fill"></i>
-                            <h2>Imagen del producto</h2>
+                            <h2>Imágenes del producto</h2>
                         </header>
 
                         <div class="ap-body">
 
-                            <label for="imagen" class="ap-label">
-                                Selecciona una imagen nueva
-                            </label>
+                            <label class="ap-label">Imágenes actuales</label>
 
-                            <input
-                                type="file"
-                                id="imagen"
-                                name="imagen"
-                                class="ap-file"
-                                accept=".jpg,.jpeg,.png,image/jpeg,image/png">
-
-                            <div class="ap-preview-imagen">
+                            <div class="ap-imagenes-actuales">
 
                                 @if ($producto->imagen)
+                                <div class="ap-imagen-actual">
 
-                                <img
-                                    id="preview-imagen"
-                                    src="{{ asset('storage/' . $producto->imagen) }}"
-                                    alt="{{ $producto->nombre }}">
+                                    <img
+                                        src="{{ asset('storage/' . $producto->imagen) }}"
+                                        alt="{{ $producto->nombre }}">
 
-                                <div id="mensaje-preview-imagen" style="display:none;">
-                                    <i class="bi bi-image"></i>
-                                    <p>La imagen seleccionada aparecerá aquí</p>
+                                    <label>
+                                        <input
+                                            type="checkbox"
+                                            name="eliminar_imagen_principal"
+                                            value="1">
+                                        Eliminar imagen principal
+                                    </label>
+
                                 </div>
+                                @endif
 
-                                @else
+                                @foreach ($imagenesProducto as $foto)
+                                <div class="ap-imagen-actual">
 
-                                <img
-                                    id="preview-imagen"
-                                    src=""
-                                    alt="Vista previa del producto"
-                                    style="display:none;">
+                                    <img
+                                        src="{{ asset('storage/' . $foto->imagen) }}"
+                                        alt="{{ $producto->nombre }}">
 
-                                <div id="mensaje-preview-imagen">
-                                    <i class="bi bi-image"></i>
-                                    <p>La imagen seleccionada aparecerá aquí</p>
+                                    <label>
+                                        <input
+                                            type="checkbox"
+                                            name="eliminar_imagenes[]"
+                                            value="{{ $foto->id }}">
+                                        Eliminar esta imagen
+                                    </label>
+
                                 </div>
+                                @endforeach
 
+                                @if (!$producto->imagen && $imagenesProducto->isEmpty())
+                                <p>Este producto todavía no tiene imágenes.</p>
                                 @endif
 
                             </div>
 
+                            <label for="imagenes" class="ap-label">
+                                Agregar nuevas imágenes
+                            </label>
+
+                            <input
+                                type="file"
+                                id="imagenes"
+                                name="imagenes[]"
+                                class="ap-file"
+                                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                multiple>
+
+                            <div id="preview-imagenes" class="ap-preview-imagenes">
+                                <div id="mensaje-preview-imagen">
+                                    <i class="bi bi-images"></i>
+                                    <p>Las nuevas imágenes seleccionadas aparecerán aquí</p>
+                                </div>
+                            </div>
+
                             <p class="ap-help">
-                                Puedes conservar la imagen actual o seleccionar otra.
-                                Formatos permitidos: JPG y PNG.
+                                Puedes conservar las imágenes actuales, eliminar las que no necesites
+                                o agregar nuevas. Formatos permitidos: JPG y PNG.
                             </p>
 
                         </div>
                     </section>
+
 
                     <!-- ===== INFORMACIÓN DEL PRODUCTO ===== -->
                     <section class="ap-card">
@@ -400,8 +425,35 @@
                                 </div>
 
                             </div>
+                            <!-- IVA DEL PRODUCTO -->
+                            <div class="ap-row">
 
-                            <!-- Vista previa del descuento -->
+                                <div class="ap-field">
+                                    <label for="iva_porcentaje">
+                                        IVA del producto <b>*</b>
+                                    </label>
+
+                                    <div class="ap-select">
+                                        <select id="iva_porcentaje" name="iva_porcentaje" required>
+
+                                            <option value="0"
+                                                {{ old('iva_porcentaje', $producto->iva_porcentaje ?? 0) == 0 ? 'selected' : '' }}>
+                                                Sin IVA (0 %)
+                                            </option>
+
+                                            <option value="16"
+                                                {{ old('iva_porcentaje', $producto->iva_porcentaje ?? 0) == 16 ? 'selected' : '' }}>
+                                                IVA 16 %
+                                            </option>
+
+                                        </select>
+
+                                        <i class="bi bi-chevron-down"></i>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- VISTA PREVIA DE PRECIO, DESCUENTO E IVA -->
                             <div class="ap-row">
 
                                 <div
@@ -409,7 +461,7 @@
                                     id="vista-previa-descuento"
                                     style="display:none;">
 
-                                    <label>Vista previa del descuento</label>
+                                    <label>Vista previa del precio</label>
 
                                     <p>
                                         Precio original:
@@ -421,8 +473,23 @@
                                         <span id="porcentaje-vista">0 %</span>
                                     </p>
 
+                                    <p>
+                                        Subtotal:
+                                        <span id="subtotal-vista">$0.00</span>
+                                    </p>
+
+                                    <p>
+                                        IVA aplicado:
+                                        <span id="iva-porcentaje-vista">0 %</span>
+                                    </p>
+
+                                    <p>
+                                        Importe del IVA:
+                                        <span id="iva-vista">$0.00</span>
+                                    </p>
+
                                     <h3>
-                                        Precio final:
+                                        Total:
                                         <span id="precio-final-vista">$0.00</span>
                                     </h3>
 
@@ -664,40 +731,55 @@
     <script src="{{ asset('js/categoria.js') }}"></script>
     <script src="{{ asset('js/descuento-producto.js') }}"></script>
 
-    <!-- VISTA PREVIA DE IMAGEN -->
+    <!-- VISTA PREVIA DE IMÁGENES -->
     <script>
-        document
-            .getElementById('imagen')
-            .addEventListener('change', function(event) {
+        document.getElementById('imagenes').addEventListener('change', function(event) {
 
-                const archivo = event.target.files[0];
+            const archivos = Array.from(event.target.files);
+            const contenedor = document.getElementById('preview-imagenes');
+            const mensaje = document.getElementById('mensaje-preview-imagen');
 
-                const preview = document.getElementById('preview-imagen');
-                const mensaje = document.getElementById('mensaje-preview-imagen');
+            contenedor.querySelectorAll('.preview-imagen-item').forEach(item => item.remove());
 
-                if (archivo) {
+            if (archivos.length === 0) {
+                mensaje.style.display = 'block';
+                return;
+            }
 
-                    if (!archivo.type.startsWith('image/')) {
-                        alert('Selecciona un archivo de imagen válido.');
-
-                        event.target.value = '';
-                        return;
-                    }
-
-                    const lector = new FileReader();
-
-                    lector.onload = function(e) {
-                        preview.src = e.target.result;
-                        preview.style.display = 'block';
-                        mensaje.style.display = 'none';
-                    };
-
-                    lector.readAsDataURL(archivo);
+            for (const archivo of archivos) {
+                if (!archivo.type.startsWith('image/')) {
+                    alert('Selecciona únicamente archivos de imagen válidos.');
+                    event.target.value = '';
+                    contenedor.querySelectorAll('.preview-imagen-item').forEach(item => item.remove());
+                    mensaje.style.display = 'block';
+                    return;
                 }
+            }
 
+            mensaje.style.display = 'none';
+
+            archivos.forEach(archivo => {
+
+                const lector = new FileReader();
+
+                lector.onload = function(e) {
+
+                    const elemento = document.createElement('div');
+                    elemento.classList.add('preview-imagen-item');
+
+                    const imagen = document.createElement('img');
+                    imagen.src = e.target.result;
+                    imagen.alt = archivo.name;
+
+                    elemento.appendChild(imagen);
+                    contenedor.appendChild(elemento);
+                };
+
+                lector.readAsDataURL(archivo);
             });
-    </script>
 
+        });
+    </script>
 </body>
 
 </html>

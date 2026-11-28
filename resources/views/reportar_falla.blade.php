@@ -136,7 +136,7 @@
                         Si tu equipo presenta un problema, completa el formulario y envíanos tu reporte.
                     </p>
 
-                    <form method="POST" action="/reportar-falla">
+                    <form method="POST" action="/reportar-falla" enctype="multipart/form-data">
                         @csrf
 
                         <div class="rf-field">
@@ -178,6 +178,23 @@
                             </label>
                             <textarea name="descripcion" id="descripcion" rows="5" maxlength="1000" required
                                 placeholder="Escribe aquí qué le pasa a tu equipo..."></textarea>
+                        </div>
+                        <!-- FOTOGRAFÍAS DE LA FALLA -->
+                        <div class="rf-field">
+                            <label class="rf-label" for="fotografias">
+                                <i class="bi bi-camera-fill"></i> Fotografías de la falla
+                                <span class="opt">(opcional)</span>
+                            </label>
+
+                            <input
+                                type="file"
+                                name="fotografias[]"
+                                id="fotografias"
+                                class="rf-input"
+                                accept="image/jpeg,image/png"
+                                multiple>
+
+                            <small> Puedes seleccionar varias fotografías en formato JPG o PNG.</small>
                         </div>
 
                         <button type="submit" class="btn-enviar">

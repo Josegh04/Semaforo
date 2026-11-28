@@ -22,7 +22,7 @@
 
                 <a href="/" class="brand">
                     <img src="{{ asset('storage/LOGOS/logo%20bosques%20y%20jardines.jpeg') }}"
-                         alt="Logo Bosque y Jardín" class="logo-imagen">
+                        alt="Logo Bosque y Jardín" class="logo-imagen">
                     <div class="brand-texto">
                         <span class="brand-title">Bosque y Jardín</span>
                         <span class="brand-sub">Motosierras "El Semáforo"</span>
@@ -32,7 +32,7 @@
                 <div class="search-box busqueda-productos">
                     <i class="bi bi-search"></i>
                     <input type="text" id="buscar-productos"
-                           placeholder="Buscar productos, marcas, categorías..." autocomplete="off">
+                        placeholder="Buscar productos, marcas, categorías..." autocomplete="off">
                     <button type="button" aria-label="Buscar">
                         <i class="bi bi-search"></i>
                     </button>
@@ -41,30 +41,30 @@
 
                 <div class="topbar-accesos">
                     @if (session('tipo_usuario') === 'cliente')
-                        <span class="usuario-saludo">Hola, {{ session('cliente_nombre') }}</span>
+                    <span class="usuario-saludo">Hola, {{ session('cliente_nombre') }}</span>
 
-                        <a href="/carrito" class="cart-wrap" aria-label="Carrito">
-                            <i class="bi bi-cart3"></i>
-                            <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
-                        </a>
+                    <a href="/carrito" class="cart-wrap" aria-label="Carrito">
+                        <i class="bi bi-cart3"></i>
+                        <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
+                    </a>
 
-                        <form method="POST" action="/logout">
-                            @csrf
-                            <button type="submit" class="top-logout">Cerrar sesión</button>
-                        </form>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="top-logout">Cerrar sesión</button>
+                    </form>
 
                     @elseif (session('tipo_usuario') === 'empleado')
-                        <span class="usuario-saludo">Hola, {{ session('empleado_nombre') }}</span>
+                    <span class="usuario-saludo">Hola, {{ session('empleado_nombre') }}</span>
 
-                        <form method="POST" action="/logout">
-                            @csrf
-                            <button type="submit" class="top-logout">Cerrar sesión</button>
-                        </form>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="top-logout">Cerrar sesión</button>
+                    </form>
 
                     @else
-                        <a href="/login" class="top-link">
-                            <i class="bi bi-person-fill"></i> Iniciar sesión
-                        </a>
+                    <a href="/login" class="top-link">
+                        <i class="bi bi-person-fill"></i> Iniciar sesión
+                    </a>
                     @endif
                 </div>
 
@@ -81,23 +81,23 @@
                     <li><a href="/productos">Productos</a></li>
 
                     @if (session('tipo_usuario') === 'cliente')
-                        <li><a href="/mis-pedidos">Mis pedidos</a></li>
-                        <li><a href="/reportar-falla">Reportar falla</a></li>
+                    <li><a href="/mis-pedidos">Mis pedidos</a></li>
+                    <li><a href="/reportar-falla">Reportar falla</a></li>
 
                     @elseif (session('tipo_usuario') === 'empleado')
-                        @if (session('empleado_puesto') === 'Administrador')
-                            <li><a href="/inventario">Inventario</a></li>
-                            <li><a href="/pedidos">Pedidos</a></li>
-                            <li><a href="/citas">Citas</a></li>
-                            <li><a href="/reportes">Reportes</a></li>
+                    @if (session('empleado_puesto') === 'Administrador')
+                    <li><a href="/inventario">Inventario</a></li>
+                    <li><a href="/pedidos">Pedidos</a></li>
+                    <li><a href="/citas">Citas</a></li>
+                    <li><a href="/reportes">Reportes</a></li>
 
-                        @elseif (session('empleado_puesto') === 'Vendedor')
-                            <li><a href="/venta">Venta actual</a></li>
-                            <li><a href="/ventas">Ventas</a></li>
-                        @endif
+                    @elseif (session('empleado_puesto') === 'Vendedor')
+                    <li><a href="/venta">Venta actual</a></li>
+                    <li><a href="/ventas">Ventas</a></li>
+                    @endif
 
                     @else
-                        <li><a href="/reportar-falla">Reportar falla</a></li>
+                    <li><a href="/reportar-falla">Reportar falla</a></li>
                     @endif
                 </ul>
             </div>
@@ -137,61 +137,105 @@
                                 <th>Cantidad</th>
                                 <th>Precio unitario</th>
                                 <th>Subtotal</th>
+                                <th>IVA</th>
+                                <th>Total</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @foreach ($detalles as $detalle)
-                                @php
-                                    $pct = $detalle->descuento_porcentaje ?? 0;
-                                    $precioFinal = round(
-                                        $detalle->precio * (1 - $pct / 100),
-                                        2
-                                    );
-                                @endphp
+                            @php
+                            $pct = $detalle->descuento_porcentaje ?? 0;
 
-                                <tr>
-                                    <td class="cp-td-img">
-                                        <div class="cp-img">
-                                            @if (!empty($detalle->imagen ?? null))
-                                                <img src="{{ asset('storage/' . $detalle->imagen) }}"
-                                                     alt="{{ $detalle->nombre }}">
-                                            @else
-                                                <i class="bi bi-image"></i>
-                                            @endif
-                                        </div>
-                                    </td>
+                            /* PRECIO CON DESCUENTO */
 
-                                    <td class="cp-left">
-                                        <span class="cp-pn">{{ $detalle->nombre }}</span>
-                                    </td>
+                            $precioFinal = round(
+                            $detalle->precio * (1 - $pct / 100),
+                            2
+                            );
 
-                                    <td>{{ $detalle->cantidad }}</td>
+                            /* SUBTOTAL DEL PRODUCTO */
 
-                                    <td>
-                                        @if ($pct > 0)
-                                            <del class="cp-old">
-                                                ${{ number_format($detalle->precio, 2) }}
-                                            </del>
+                            $subtotalProducto = round(
+                            $precioFinal * $detalle->cantidad,
+                            2
+                            );
 
-                                            <strong>
-                                                ${{ number_format($precioFinal, 2) }}
-                                            </strong>
+                            /* CALCULAR IVA */
 
-                                            <span class="cp-off">
-                                                {{ $pct }}% de descuento
-                                            </span>
+                            $ivaPorcentaje = $detalle->iva_porcentaje ?? 0;
+
+                            $ivaProducto = round(
+                            $subtotalProducto * ($ivaPorcentaje / 100),
+                            2
+                            );
+
+                            /* TOTAL CON IVA */
+
+                            $totalProducto = round(
+                            $subtotalProducto + $ivaProducto,
+                            2
+                            );
+                            @endphp
+
+                            <tr>
+                                <td class="cp-td-img">
+                                    <div class="cp-img">
+                                        @if (!empty($detalle->imagen ?? null))
+                                        <img src="{{ asset('storage/' . $detalle->imagen) }}"
+                                            alt="{{ $detalle->nombre }}">
                                         @else
-                                            ${{ number_format($detalle->precio, 2) }}
+                                        <i class="bi bi-image"></i>
                                         @endif
-                                    </td>
+                                    </div>
+                                </td>
 
-                                    <td>
-                                        <strong>
-                                            ${{ number_format($precioFinal * $detalle->cantidad, 2) }}
-                                        </strong>
-                                    </td>
-                                </tr>
+                                <td class="cp-left">
+                                    <span class="cp-pn">{{ $detalle->nombre }}</span>
+                                </td>
+
+                                <td>{{ $detalle->cantidad }}</td>
+
+                                <td>
+                                    @if ($pct > 0)
+                                    <del class="cp-old">
+                                        ${{ number_format($detalle->precio, 2) }}
+                                    </del>
+
+                                    <strong>
+                                        ${{ number_format($precioFinal, 2) }}
+                                    </strong>
+
+                                    <span class="cp-off">
+                                        {{ $pct }}% de descuento
+                                    </span>
+                                    @else
+                                    ${{ number_format($detalle->precio, 2) }}
+                                    @endif
+                                </td>
+
+                                <!-- SUBTOTAL -->
+                                <td>
+                                    <strong>
+                                        ${{ number_format($subtotalProducto, 2) }}
+                                    </strong>
+                                </td>
+
+                                <!-- IVA -->
+                                <td>
+                                    <span>{{ $ivaPorcentaje }}%</span>
+                                    <strong>
+                                        ${{ number_format($ivaProducto, 2) }}
+                                    </strong>
+                                </td>
+
+                                <!-- TOTAL CON IVA -->
+                                <td>
+                                    <strong>
+                                        ${{ number_format($totalProducto, 2) }}
+                                    </strong>
+                                </td>
+                            </tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -214,31 +258,40 @@
                             <i class="bi bi-credit-card-2-front-fill"></i>
 
                             <div>
-                                <strong>Pago en tienda</strong>
-                                <span>
-                                    Realiza el pago directamente en la tienda al recoger tu pedido.
-                                </span>
+                                <strong>Forma de pago</strong>
 
-                                <span class="cp-prox">
-                                    Transferencia bancaria — Próximamente
-                                </span>
+                                <div class="mt-2">
+                                    <label class="d-block mb-2">
+                                        <input type="radio"
+                                            name="forma_pago"
+                                            value="Efectivo"
+                                            required
+                                            checked
+                                            form="form-pedido">
+
+                                        <strong>Efectivo</strong>
+
+                                        <span class="d-block">
+                                            Realiza el pago directamente en la tienda.
+                                        </span>
+                                    </label>
+
+                                    <label class="d-block">
+                                        <input type="radio"
+                                            name="forma_pago"
+                                            value="Transferencia"
+                                            required
+                                            form="form-pedido">
+
+                                        <strong>Transferencia</strong>
+
+                                        <span class="d-block">
+                                            Realiza el pago mediante transferencia bancaria.
+                                        </span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="cp-kv">
-                            <i class="bi bi-clock-fill"></i>
-
-                            <div>
-                                <strong>Estado al confirmar</strong>
-
-                                <span class="cp-pill">
-                                    <i class="bi bi-clock"></i>
-                                    Pendiente de pago
-                                </span>
-                            </div>
-                        </div>
-
-                    </div>
                 </section>
 
                 <!-- RESUMEN -->
@@ -249,10 +302,22 @@
                     </header>
 
                     <div class="cp-resumen-body">
+
+                        <div class="cp-kv">
+                            <strong>Subtotal:</strong>
+                            <span>${{ number_format($subtotal, 2) }}</span>
+                        </div>
+
+                        <div class="cp-kv">
+                            <strong>IVA:</strong>
+                            <span>${{ number_format($ivaTotal, 2) }}</span>
+                        </div>
+
                         <div class="cp-total">
                             <span>Total a pagar:</span>
                             <strong>${{ number_format($total, 2) }}</strong>
                         </div>
+
                     </div>
                 </section>
 
@@ -268,34 +333,17 @@
                     <strong>Información importante</strong>
 
                     <p>Tus productos se reservarán cuando confirmes el pedido.</p>
-                    <p>Tendrás 24 horas para realizar el pago en la tienda.</p>
+
+                    <p id="aviso-pago">
+                        Tendrás 24 horas para realizar el pago en la tienda.
+                    </p>
+
                     <p>
                         Si el pago no se realiza dentro del plazo, el pedido podrá
                         cancelarse y los productos volverán a estar disponibles.
                     </p>
                 </div>
             </div>
-
-            <!-- ACCIONES -->
-            <div class="cp-cta">
-
-                <a href="/carrito" class="cp-btn-out">
-                    <i class="bi bi-chevron-left"></i>
-                    Volver al carrito
-                </a>
-
-                <form method="POST" action="/carrito/realizar-pedido">
-                    @csrf
-
-                    <button type="submit" class="cp-btn-main">
-                        <i class="bi bi-check-lg"></i>
-                        Confirmar pedido
-                    </button>
-                </form>
-
-            </div>
-
-        </div>
     </main>
 
     <!-- ========== FOOTER OFICIAL ========== -->
@@ -304,58 +352,110 @@
             <div class="footer-contenido">
 
                 <div class="footer-marca">
-                    <a href="/" class="foot-brand">
-                        <img src="{{ asset('storage/LOGOS/logo%20bosques%20y%20jardines.jpeg') }}"
-                             alt="Logo Bosque y Jardín" class="footer-logo">
+                    <!-- ACCIONES -->
+                    <div class="cp-cta">
 
-                        <div class="brand-texto">
-                            <span class="brand-title">Bosque y Jardín</span>
-                            <span class="brand-sub">Motosierras "El Semáforo"</span>
+                        <a href="/carrito" class="cp-btn-out">
+                            <i class="bi bi-chevron-left"></i>
+                            Volver al carrito
+                        </a>
+
+                        <form method="POST"
+                            action="/carrito/realizar-pedido"
+                            id="form-pedido">
+
+                            @csrf
+
+                            <button type="submit" class="cp-btn-main">
+                                <i class="bi bi-check-lg"></i>
+                                Confirmar pedido
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+                </main>
+
+                <!-- ========== FOOTER OFICIAL ========== -->
+                <footer class="footer">
+                    <div class="container-xl">
+                        <div class="footer-contenido">
+
+                            <div class="footer-marca">
+                                <a href="/" class="foot-brand">
+                                    <img src="{{ asset('storage/LOGOS/logo%20bosques%20y%20jardines.jpeg') }}"
+                                        alt="Logo Bosque y Jardín" class="footer-logo">
+
+                                    <div class="brand-texto">
+                                        <span class="brand-title">Bosque y Jardín</span>
+                                        <span class="brand-sub">Motosierras "El Semáforo"</span>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <div class="footer-columna">
+                                <h6>Enlaces rápidos</h6>
+                                <ul>
+                                    <li><a href="/">Inicio</a></li>
+                                    <li><a href="/productos">Productos</a></li>
+                                    <li><a href="/productos">Categorías</a></li>
+                                </ul>
+                            </div>
+
+                            <div class="footer-columna">
+                                <h6>Información</h6>
+                                <ul>
+                                    <li>
+                                        <a href="/terminos-condiciones">
+                                            Términos y condiciones de venta
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/politica-privacidad">
+                                            Política de privacidad
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
                         </div>
-                    </a>
-                </div>
 
-                <div class="footer-columna">
-                    <h6>Enlaces rápidos</h6>
-                    <ul>
-                        <li><a href="/">Inicio</a></li>
-                        <li><a href="/productos">Productos</a></li>
-                        <li><a href="/productos">Categorías</a></li>
-                    </ul>
-                </div>
+                        <div class="footer-bottom">
+                            <span>© 2026 Bosque y Jardín. Todos los derechos reservados.</span>
 
-                <div class="footer-columna">
-                    <h6>Información</h6>
-                    <ul>
-                        <li>
-                            <a href="/terminos-condiciones">
-                                Términos y condiciones de venta
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/politica-privacidad">
-                                Política de privacidad
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                            <span>
+                                <i class="bi bi-geo-alt-fill"></i>
+                                Boulevard Norte No. 51-B, Col. Candelaria,
+                                Comitán de Domínguez, Chiapas.
+                            </span>
+                        </div>
+                    </div>
+                </footer>
 
-            </div>
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+                <script src="{{ asset('js/buscador-productos.js') }}"></script>
+                <script>
+                    /* CAMBIAR AVISO SEGÚN LA FORMA DE PAGO */
 
-            <div class="footer-bottom">
-                <span>© 2026 Bosque y Jardín. Todos los derechos reservados.</span>
+                    const opcionesPago = document.querySelectorAll('input[name="forma_pago"]');
+                    const avisoPago = document.getElementById('aviso-pago');
 
-                <span>
-                    <i class="bi bi-geo-alt-fill"></i>
-                    Boulevard Norte No. 51-B, Col. Candelaria,
-                    Comitán de Domínguez, Chiapas.
-                </span>
-            </div>
-        </div>
-    </footer>
+                    opcionesPago.forEach(opcion => {
+                        opcion.addEventListener('change', function() {
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/buscador-productos.js') }}"></script>
+                            if (this.value === 'Transferencia') {
+                                avisoPago.textContent =
+                                    'Tendrás 24 horas para realizar la transferencia bancaria.';
+                            } else {
+                                avisoPago.textContent =
+                                    'Tendrás 24 horas para realizar el pago en la tienda.';
+                            }
 
+                        });
+                    });
+                </script>
 </body>
+
 </html>

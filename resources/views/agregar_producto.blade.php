@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -50,36 +49,36 @@
 
                     @if (session('tipo_usuario') === 'cliente')
 
-                        <span class="usuario-saludo">
-                            Hola, {{ session('cliente_nombre') }}
-                        </span>
+                    <span class="usuario-saludo">
+                        Hola, {{ session('cliente_nombre') }}
+                    </span>
 
-                        <a href="/carrito" class="cart-wrap" aria-label="Carrito">
-                            <i class="bi bi-cart3"></i>
-                            <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
-                        </a>
+                    <a href="/carrito" class="cart-wrap" aria-label="Carrito">
+                        <i class="bi bi-cart3"></i>
+                        <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
+                    </a>
 
-                        <form method="POST" action="/logout">
-                            @csrf
-                            <button type="submit" class="top-logout">Cerrar sesión</button>
-                        </form>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="top-logout">Cerrar sesión</button>
+                    </form>
 
                     @elseif (session('tipo_usuario') === 'empleado')
 
-                        <span class="usuario-saludo">
-                            Hola, {{ session('empleado_nombre') }}
-                        </span>
+                    <span class="usuario-saludo">
+                        Hola, {{ session('empleado_nombre') }}
+                    </span>
 
-                        <form method="POST" action="/logout">
-                            @csrf
-                            <button type="submit" class="top-logout">Cerrar sesión</button>
-                        </form>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="top-logout">Cerrar sesión</button>
+                    </form>
 
                     @else
 
-                        <a href="/login" class="top-link">
-                            <i class="bi bi-person-fill"></i> Iniciar sesión
-                        </a>
+                    <a href="/login" class="top-link">
+                        <i class="bi bi-person-fill"></i> Iniciar sesión
+                    </a>
 
                     @endif
 
@@ -108,31 +107,31 @@
 
                     @if (session('tipo_usuario') === 'cliente')
 
-                        <li><a href="/mis-pedidos">Mis pedidos</a></li>
-                        <li><a href="/reportar-falla">Reportar falla</a></li>
+                    <li><a href="/mis-pedidos">Mis pedidos</a></li>
+                    <li><a href="/reportar-falla">Reportar falla</a></li>
 
                     @elseif (session('tipo_usuario') === 'empleado')
 
-                        @if (session('empleado_puesto') === 'Administrador')
+                    @if (session('empleado_puesto') === 'Administrador')
 
-                            <li>
-                                <a href="/inventario" class="active">Inventario</a>
-                            </li>
+                    <li>
+                        <a href="/inventario" class="active">Inventario</a>
+                    </li>
 
-                            <li><a href="/pedidos">Pedidos</a></li>
-                            <li><a href="/citas">Citas</a></li>
-                            <li><a href="/reportes">Reportes</a></li>
+                    <li><a href="/pedidos">Pedidos</a></li>
+                    <li><a href="/citas">Citas</a></li>
+                    <li><a href="/reportes">Reportes</a></li>
 
-                        @elseif (session('empleado_puesto') === 'Vendedor')
+                    @elseif (session('empleado_puesto') === 'Vendedor')
 
-                            <li><a href="/venta">Venta actual</a></li>
-                            <li><a href="/ventas">Ventas</a></li>
+                    <li><a href="/venta">Venta actual</a></li>
+                    <li><a href="/ventas">Ventas</a></li>
 
-                        @endif
+                    @endif
 
                     @else
 
-                        <li><a href="/reportar-falla">Reportar falla</a></li>
+                    <li><a href="/reportar-falla">Reportar falla</a></li>
 
                     @endif
 
@@ -164,20 +163,20 @@
 
             <!-- Mensaje de éxito -->
             @if (session('success'))
-                <div class="ap-alerta exito mensaje-exito">
-                    {{ session('success') }}
-                </div>
+            <div class="ap-alerta exito mensaje-exito">
+                {{ session('success') }}
+            </div>
             @endif
 
             <!-- Mensajes de validación -->
             @if ($errors->any())
-                <div class="ap-alerta error mensaje-error">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+            <div class="ap-alerta error mensaje-error">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
             @endif
 
             <!-- FORMULARIO -->
@@ -185,46 +184,40 @@
                 @csrf
 
                 <div class="ap-grid">
-
-                    <!-- ===== IMAGEN DEL PRODUCTO ===== -->
+                    <!-- ===== IMÁGENES DEL PRODUCTO ===== -->
                     <section class="ap-card">
 
                         <header class="ap-head">
                             <i class="bi bi-camera-fill"></i>
-                            <h2>Imagen del producto</h2>
+                            <h2>Imágenes del producto</h2>
                         </header>
 
                         <div class="ap-body">
 
                             <label for="imagen" class="ap-label">
-                                Selecciona una imagen
+                                Selecciona las imágenes
                             </label>
 
                             <input
                                 type="file"
                                 id="imagen"
-                                name="imagen"
+                                name="imagenes[]"
                                 class="ap-file"
-                                accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                multiple>
 
                             <!-- VISTA PREVIA -->
-                            <div class="ap-preview-imagen">
-
-                                <img
-                                    id="preview-imagen"
-                                    src=""
-                                    alt="Vista previa del producto"
-                                    style="display:none;">
+                            <div id="preview-imagenes" class="ap-preview-imagenes">
 
                                 <div id="mensaje-preview-imagen">
-                                    <i class="bi bi-image"></i>
-                                    <p>La imagen seleccionada aparecerá aquí</p>
+                                    <i class="bi bi-images"></i>
+                                    <p>Las imágenes seleccionadas aparecerán aquí</p>
                                 </div>
 
                             </div>
 
                             <p class="ap-help">
-                                Formatos permitidos: JPG y PNG.
+                                Formatos permitidos: JPG y PNG. Puedes seleccionar varias imágenes.
                             </p>
 
                         </div>
@@ -298,11 +291,11 @@
                                             <option value="">Selecciona una categoría</option>
 
                                             @foreach ($categorias as $categoria)
-                                                <option
-                                                    value="{{ $categoria->id_categoria }}"
-                                                    {{ old('id_categoria') == $categoria->id_categoria ? 'selected' : '' }}>
-                                                    {{ $categoria->nombre_categoria }}
-                                                </option>
+                                            <option
+                                                value="{{ $categoria->id_categoria }}"
+                                                {{ old('id_categoria') == $categoria->id_categoria ? 'selected' : '' }}>
+                                                {{ $categoria->nombre_categoria }}
+                                            </option>
                                             @endforeach
 
                                         </select>
@@ -353,11 +346,11 @@
                                             </option>
 
                                             @foreach ([5, 10, 15, 20, 25, 30, 35, 40] as $porcentaje)
-                                                <option
-                                                    value="{{ $porcentaje }}"
-                                                    {{ old('descuento_porcentaje') == $porcentaje ? 'selected' : '' }}>
-                                                    {{ $porcentaje }} % de descuento
-                                                </option>
+                                            <option
+                                                value="{{ $porcentaje }}"
+                                                {{ old('descuento_porcentaje') == $porcentaje ? 'selected' : '' }}>
+                                                {{ $porcentaje }} % de descuento
+                                            </option>
                                             @endforeach
 
                                         </select>
@@ -369,123 +362,155 @@
                                         Puedes elegir un descuento del 5 % al 40 %.
                                     </small>
                                 </div>
-
-                            </div>
-
-                            <!-- Vista previa del descuento -->
-                            <div class="ap-row">
-
-                                <div
-                                    class="ap-preview-desc"
-                                    id="vista-previa-descuento"
-                                    style="display:none;">
-
-                                    <label>Vista previa del descuento</label>
-
-                                    <p>
-                                        Precio original:
-                                        <span id="precio-original-vista">$0.00</span>
-                                    </p>
-
-                                    <p>
-                                        Descuento aplicado:
-                                        <span id="porcentaje-vista">0 %</span>
-                                    </p>
-
-                                    <h3>
-                                        Precio final:
-                                        <span id="precio-final-vista">$0.00</span>
-                                    </h3>
-
-                                </div>
-
-                            </div>
-
-                            <!-- Stock y estado -->
-                            <div class="ap-row">
-
                                 <div class="ap-field">
-                                    <label for="stock">
-                                        Stock (existencia) <b>*</b>
-                                    </label>
-
-                                    <div class="ap-igroup">
-                                        <span class="ap-addon">
-                                            <i class="bi bi-box-seam"></i>
-                                        </span>
-
-                                        <input
-                                            type="number"
-                                            id="stock"
-                                            name="stock"
-                                            min="0"
-                                            value="{{ old('stock', 0) }}"
-                                            placeholder="Ej. 10"
-                                            required>
-                                    </div>
-                                </div>
-
-                                <div class="ap-field">
-                                    <label for="id_estado">
-                                        Estado del producto
+                                    <label for="iva_porcentaje">
+                                        IVA del producto <b>*</b>
                                     </label>
 
                                     <div class="ap-select">
-                                        <select id="id_estado" name="id_estado">
-
-                                            <option value="1"
-                                                {{ old('id_estado', '1') == '1' ? 'selected' : '' }}>
-                                                Disponible
+                                        <select id="iva_porcentaje" name="iva_porcentaje" required>
+                                            <option value="0"
+                                                {{ old('iva_porcentaje', '0') == '0' ? 'selected' : '' }}>
+                                                Sin IVA (0 %)
                                             </option>
 
-                                            <option value="2"
-                                                {{ old('id_estado') == '2' ? 'selected' : '' }}>
-                                                Agotado
+                                            <option value="16"
+                                                {{ old('iva_porcentaje') == '16' ? 'selected' : '' }}>
+                                                IVA 16 %
                                             </option>
-
-                                            <option value="3"
-                                                {{ old('id_estado') == '3' ? 'selected' : '' }}>
-                                                Descontinuado
-                                            </option>
-
                                         </select>
 
                                         <i class="bi bi-chevron-down"></i>
                                     </div>
                                 </div>
-
-                            </div>
-
-                            <!-- Descripción -->
-                            <div class="ap-barra">
-                                <i class="bi bi-card-list"></i>
-                                Descripción
-                            </div>
-
-                            <textarea
-                                id="descripcion"
-                                name="descripcion"
-                                rows="4"
-                                class="ap-textarea"
-                                placeholder="Describe las características y beneficios del producto..."
-                                required>{{ old('descripcion') }}</textarea>
-
-                            <!-- DETALLES DINÁMICOS POR CATEGORÍA -->
-                            <div
-                                id="contenedor-atributos"
-                                data-atributos="{{ json_encode($atributosPorCategoria) }}"
-                                style="display:none;">
-
-                                <div class="ap-barra">
-                                    <i class="bi bi-gear-fill"></i>
-                                    Detalles del producto
                                 </div>
 
-                                <div id="lista-atributos" class="form-row ap-atributos"></div>
+                                <!-- VISTA PREVIA DE PRECIO, DESCUENTO E IVA -->
+                                <div class="ap-row">
+
+                                    <div class="ap-preview-desc" id="vista-previa-descuento" style="display:none;">
+
+                                        <label>Vista previa del precio</label>
+
+                                        <p>
+                                            Precio original:
+                                            <span id="precio-original-vista">$0.00</span>
+                                        </p>
+
+                                        <p>
+                                            Descuento aplicado:
+                                            <span id="porcentaje-vista">0 %</span>
+                                        </p>
+
+                                        <p>
+                                            Subtotal:
+                                            <span id="subtotal-vista">$0.00</span>
+                                        </p>
+
+                                        <p>
+                                            IVA aplicado:
+                                            <span id="iva-porcentaje-vista">0 %</span>
+                                        </p>
+
+                                        <p>
+                                            Importe del IVA:
+                                            <span id="iva-vista">$0.00</span>
+                                        </p>
+
+                                        <h3>
+                                            Total:
+                                            <span id="precio-final-vista">$0.00</span>
+                                        </h3>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Stock y estado -->
+                                <div class="ap-row">
+
+                                    <div class="ap-field">
+                                        <label for="stock">
+                                            Stock (existencia) <b>*</b>
+                                        </label>
+
+                                        <div class="ap-igroup">
+                                            <span class="ap-addon">
+                                                <i class="bi bi-box-seam"></i>
+                                            </span>
+
+                                            <input
+                                                type="number"
+                                                id="stock"
+                                                name="stock"
+                                                min="0"
+                                                value="{{ old('stock', 0) }}"
+                                                placeholder="Ej. 10"
+                                                required>
+                                        </div>
+                                    </div>
+
+                                    <div class="ap-field">
+                                        <label for="id_estado">
+                                            Estado del producto
+                                        </label>
+
+                                        <div class="ap-select">
+                                            <select id="id_estado" name="id_estado">
+
+                                                <option value="1"
+                                                    {{ old('id_estado', '1') == '1' ? 'selected' : '' }}>
+                                                    Disponible
+                                                </option>
+
+                                                <option value="2"
+                                                    {{ old('id_estado') == '2' ? 'selected' : '' }}>
+                                                    Agotado
+                                                </option>
+
+                                                <option value="3"
+                                                    {{ old('id_estado') == '3' ? 'selected' : '' }}>
+                                                    Descontinuado
+                                                </option>
+
+                                            </select>
+
+                                            <i class="bi bi-chevron-down"></i>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- Descripción -->
+                                <div class="ap-barra">
+                                    <i class="bi bi-card-list"></i>
+                                    Descripción
+                                </div>
+
+                                <textarea
+                                    id="descripcion"
+                                    name="descripcion"
+                                    rows="4"
+                                    class="ap-textarea"
+                                    placeholder="Describe las características y beneficios del producto..."
+                                    required>{{ old('descripcion') }}</textarea>
+
+                                <!-- DETALLES DINÁMICOS POR CATEGORÍA -->
+                                <div
+                                    id="contenedor-atributos"
+                                    data-atributos="{{ json_encode($atributosPorCategoria) }}"
+                                    style="display:none;">
+
+                                    <div class="ap-barra">
+                                        <i class="bi bi-gear-fill"></i>
+                                        Detalles del producto
+                                    </div>
+
+                                    <div id="lista-atributos" class="form-row ap-atributos"></div>
+
+                                </div>
 
                             </div>
-
-                        </div>
                     </section>
 
                 </div>
@@ -569,50 +594,64 @@
     <script src="{{ asset('js/atributos-producto.js') }}"></script>
     <script src="{{ asset('js/descuento-producto.js') }}"></script>
 
-    <!-- VISTA PREVIA DE IMAGEN -->
+    <!-- VISTA PREVIA DE IMÁGENES -->
     <script>
         document
             .getElementById('imagen')
             .addEventListener('change', function(event) {
 
-                const archivo = event.target.files[0];
-
-                const preview = document.getElementById('preview-imagen');
+                const archivos = Array.from(event.target.files);
+                const contenedor = document.getElementById('preview-imagenes');
                 const mensaje = document.getElementById('mensaje-preview-imagen');
 
-                if (archivo) {
+                contenedor.querySelectorAll('.preview-imagen-item').forEach(item => {
+                    item.remove();
+                });
+
+                if (archivos.length === 0) {
+                    mensaje.style.display = 'block';
+                    return;
+                }
+
+                for (const archivo of archivos) {
 
                     if (!archivo.type.startsWith('image/')) {
-                        alert('Selecciona un archivo de imagen válido.');
-
+                        alert('Selecciona únicamente archivos de imagen válidos.');
                         event.target.value = '';
-                        preview.src = '';
-                        preview.style.display = 'none';
+                        contenedor.querySelectorAll('.preview-imagen-item').forEach(item => {
+                            item.remove();
+                        });
                         mensaje.style.display = 'block';
-
                         return;
                     }
+                }
+
+                mensaje.style.display = 'none';
+
+                archivos.forEach(archivo => {
 
                     const lector = new FileReader();
 
                     lector.onload = function(e) {
-                        preview.src = e.target.result;
-                        preview.style.display = 'block';
-                        mensaje.style.display = 'none';
+
+                        const elemento = document.createElement('div');
+                        elemento.classList.add('preview-imagen-item');
+
+                        const imagen = document.createElement('img');
+                        imagen.src = e.target.result;
+                        imagen.alt = archivo.name;
+
+                        elemento.appendChild(imagen);
+                        contenedor.appendChild(elemento);
                     };
 
                     lector.readAsDataURL(archivo);
 
-                } else {
-
-                    preview.src = '';
-                    preview.style.display = 'none';
-                    mensaje.style.display = 'block';
-
-                }
+                });
 
             });
     </script>
 
 </body>
+
 </html>

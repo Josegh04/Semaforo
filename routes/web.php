@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 /* CONTADOR DEL CARRITO - CLIENTE */
 
@@ -300,14 +301,20 @@ Route::get('/productos/{id}', function ($id) {
         ->orderBy('producto_atributos.id_producto_atributo')
         ->get();
 
+    /* OBTENER IMÁGENES ADICIONALES */
 
+    $imagenesProducto = DB::table('producto_imagenes')
+        ->where('id_producto', $id)
+        ->orderBy('orden')
+        ->get();
     /* MOSTRAR PRODUCTO */
 
     return view(
         'producto-detalle',
         compact(
             'producto',
-            'atributos'
+            'atributos',
+            'imagenesProducto'
         )
     );
 });
@@ -650,6 +657,7 @@ Route::post('/venta/actualizar/{id}', function (Request $request, $id) {
         'message' => 'Cantidad actualizada.'
     ]);
 });
+
 /* ========================================
    VENTAS - CONFIRMAR Y REGISTRAR
 ======================================== */
@@ -701,7 +709,9 @@ Route::post('/venta/confirmar', function (Request $request) {
         ) {
 
             $detalles = [];
-            $totalVenta = 0;
+
+            $subtotalVenta = 0;
+            $ivaVenta = 0;
 
             /* VERIFICAR STOCK Y CALCULAR IMPORTES */
 
@@ -729,11 +739,29 @@ Route::post('/venta/confirmar', function (Request $request) {
                 $precioUnitario = (float) $producto->precio;
                 $descuento = (int) $producto->descuento_porcentaje;
 
+                /* APLICAR DESCUENTO */
+
                 $precioFinal = $precioUnitario * (1 - $descuento / 100);
+
+                /* CALCULAR SUBTOTAL */
 
                 $subtotal = round($precioFinal * $cantidad, 2);
 
-                $totalVenta += $subtotal;
+                /* CALCULAR IVA */
+
+                $ivaPorcentaje = (int) ($producto->iva_porcentaje ?? 0);
+
+                $iva = round(
+                    $subtotal * ($ivaPorcentaje / 100),
+                    2
+                );
+
+                /* TOTAL DE LA LÍNEA */
+
+                $totalProducto = $subtotal + $iva;
+
+                $subtotalVenta += $subtotal;
+                $ivaVenta += $iva;
 
                 $detalles[] = [
                     'id_producto' => $producto->id_producto,
@@ -741,10 +769,19 @@ Route::post('/venta/confirmar', function (Request $request) {
                     'precio_unitario' => $precioUnitario,
                     'descuento_porcentaje' => $descuento,
                     'subtotal' => $subtotal,
+                    'iva_porcentaje' => $ivaPorcentaje,
+                    'iva' => $iva,
                     'stock_nuevo' => $producto->stock - $cantidad,
                     'id_estado' => $producto->id_estado
                 ];
             }
+
+            /* CALCULAR TOTAL FINAL */
+
+            $subtotalVenta = round($subtotalVenta, 2);
+            $ivaVenta = round($ivaVenta, 2);
+
+            $totalVenta = $subtotalVenta + $ivaVenta;
 
             /* GUARDAR ENCABEZADO DE LA VENTA */
 
@@ -752,7 +789,9 @@ Route::post('/venta/confirmar', function (Request $request) {
 
             $idVenta = DB::table('ventas')->insertGetId([
                 'id_empleado' => session('empleado_id'),
-                'total' => round($totalVenta, 2),
+                'subtotal' => $subtotalVenta,
+                'iva' => $ivaVenta,
+                'total' => $totalVenta,
                 'forma_pago' => $formaPago,
                 'referencia_pago' => $formaPago === 'transferencia'
                     ? $referenciaPago
@@ -773,6 +812,8 @@ Route::post('/venta/confirmar', function (Request $request) {
                     'precio_unitario' => $detalle['precio_unitario'],
                     'descuento_porcentaje' => $detalle['descuento_porcentaje'],
                     'subtotal' => $detalle['subtotal'],
+                    'iva_porcentaje' => $detalle['iva_porcentaje'],
+                    'iva' => $detalle['iva'],
                     'created_at' => $ahora,
                     'updated_at' => $ahora
                 ]);
@@ -845,22 +886,45 @@ Route::get('/venta', function () {
             continue;
         }
 
-        $precio = $producto->precio *
-            (1 - $producto->descuento_porcentaje / 100);
+        // PRECIO CON DESCUENTO
+        $precio = round(
+            $producto->precio *
+                (1 - $producto->descuento_porcentaje / 100),
+            2
+        );
 
-        $subtotal = $precio * $detalle['cantidad'];
+        // SUBTOTAL ANTES DE IVA
+        $subtotal = round(
+            $precio * $detalle['cantidad'],
+            2
+        );
+
+        // CALCULAR IVA
+        $ivaPorcentaje = $producto->iva_porcentaje ?? 0;
+
+        $iva = round(
+            $subtotal * ($ivaPorcentaje / 100),
+            2
+        );
+
+        // TOTAL DEL PRODUCTO CON IVA
+        $totalProducto = $subtotal + $iva;
 
         $productosVenta[] = [
             'id_producto' => $producto->id_producto,
             'nombre' => $producto->nombre,
+            'imagen' => $producto->imagen,
             'precio' => $producto->precio,
             'descuento_porcentaje' => $producto->descuento_porcentaje,
+            'iva_porcentaje' => $ivaPorcentaje,
             'cantidad' => $detalle['cantidad'],
             'subtotal' => $subtotal,
+            'iva' => $iva,
+            'total' => $totalProducto,
             'stock_disponible' => $producto->stock - $producto->stock_reservado
         ];
 
-        $totalVenta += $subtotal;
+        $totalVenta += $totalProducto;
     }
 
     return view('venta', compact(
@@ -928,14 +992,14 @@ Route::get('/ventas/{id}', function ($id) {
     if (!$venta) {
         abort(404);
     }
-
     /* OBTENER PRODUCTOS DE LA VENTA */
 
     $detalles = DB::table('detalle_venta')
         ->join('productos', 'detalle_venta.id_producto', '=', 'productos.id_producto')
         ->select(
             'detalle_venta.*',
-            'productos.nombre as nombre_producto'
+            'productos.nombre as nombre_producto',
+            'productos.imagen'
         )
         ->where('detalle_venta.id_venta', $id)
         ->get();
@@ -960,18 +1024,25 @@ Route::get('/carrito', function () {
         ->where('id_cliente', session('cliente_id'))
         ->first();
 
+    /* VALORES INICIALES */
+
+    $subtotal = 0;
+    $ivaTotal = 0;
+    $total = 0;
+    $cantidadCarrito = 0;
+
     /* SI NO TIENE CARRITO */
 
     if (!$carrito) {
 
         $detalles = collect();
-        $total = 0;
-        $cantidadCarrito = 0;
 
         return view(
             'carrito',
             compact(
                 'detalles',
+                'subtotal',
+                'ivaTotal',
                 'total',
                 'cantidadCarrito'
             )
@@ -999,22 +1070,16 @@ Route::get('/carrito', function () {
             'productos.nombre',
             'productos.precio',
             'productos.descuento_porcentaje',
+            'productos.iva_porcentaje',
             'productos.stock',
             'productos.imagen'
         )
         ->get();
 
-    /* CALCULAR TOTAL CON DESCUENTOS */
-    $total = $detalles->sum(function ($detalle) {
-        $descuento = $detalle->descuento_porcentaje ?? 0;
+    /* CALCULAR SUBTOTAL E IVA */
 
-        $precioFinal = $detalle->precio * (1 - $descuento / 100);
+    foreach ($detalles as $detalle) {
 
-        return round($precioFinal, 2) * $detalle->cantidad;
-    });
-
-    /* CALCULAR TOTAL CON DESCUENTOS */
-    $total = $detalles->sum(function ($detalle) {
         $descuento = $detalle->descuento_porcentaje ?? 0;
 
         $precioFinal = round(
@@ -1022,8 +1087,23 @@ Route::get('/carrito', function () {
             2
         );
 
-        return round($precioFinal * $detalle->cantidad, 2);
-    });
+        $subtotalProducto = round(
+            $precioFinal * $detalle->cantidad,
+            2
+        );
+
+        $ivaProducto = round(
+            $subtotalProducto * (($detalle->iva_porcentaje ?? 0) / 100),
+            2
+        );
+
+        $subtotal += $subtotalProducto;
+        $ivaTotal += $ivaProducto;
+    }
+
+    /* CALCULAR TOTAL */
+
+    $total = round($subtotal + $ivaTotal, 2);
 
     /* CONTAR PRODUCTOS DEL CARRITO */
 
@@ -1037,6 +1117,8 @@ Route::get('/carrito', function () {
         'carrito',
         compact(
             'detalles',
+            'subtotal',
+            'ivaTotal',
             'total',
             'cantidadCarrito'
         )
@@ -1268,7 +1350,6 @@ Route::post('/carrito/eliminar/{id}', function ($id) {
 
     return back();
 });
-
 /* ========================================
 CONFIRMAR PEDIDO
 ======================================== */
@@ -1276,11 +1357,13 @@ CONFIRMAR PEDIDO
 Route::get('/pedido/confirmar', function () {
 
     /* VERIFICAR QUE SEA CLIENTE */
+
     if (session('tipo_usuario') !== 'cliente') {
         return redirect('/login');
     }
 
     /* OBTENER CARRITO */
+
     $carrito = DB::table('carrito')
         ->where(
             'id_cliente',
@@ -1295,7 +1378,14 @@ Route::get('/pedido/confirmar', function () {
             ]);
     }
 
+    /* VALORES INICIALES */
+
+    $subtotal = 0;
+    $ivaTotal = 0;
+    $total = 0;
+
     /* OBTENER PRODUCTOS DEL CARRITO */
+
     $detalles = DB::table('detalle_carrito')
         ->join(
             'productos',
@@ -1315,12 +1405,14 @@ Route::get('/pedido/confirmar', function () {
             'productos.imagen',
             'productos.precio',
             'productos.descuento_porcentaje',
+            'productos.iva_porcentaje',
             'productos.stock',
             'productos.stock_reservado'
         )
         ->get();
 
     /* VERIFICAR QUE EL CARRITO TENGA PRODUCTOS */
+
     if ($detalles->isEmpty()) {
         return redirect('/carrito')
             ->withErrors([
@@ -1329,6 +1421,7 @@ Route::get('/pedido/confirmar', function () {
     }
 
     /* VERIFICAR STOCK DISPONIBLE */
+
     foreach ($detalles as $detalle) {
 
         $stockDisponible =
@@ -1344,8 +1437,10 @@ Route::get('/pedido/confirmar', function () {
         }
     }
 
-    /* CALCULAR TOTAL CON DESCUENTOS */
-    $total = $detalles->sum(function ($detalle) {
+    /* CALCULAR SUBTOTAL E IVA */
+
+    foreach ($detalles as $detalle) {
+
         $descuento = $detalle->descuento_porcentaje ?? 0;
 
         $precioFinal = round(
@@ -1353,13 +1448,32 @@ Route::get('/pedido/confirmar', function () {
             2
         );
 
-        return $precioFinal * $detalle->cantidad;
-    });
+        $subtotalProducto = round(
+            $precioFinal * $detalle->cantidad,
+            2
+        );
+
+        $ivaProducto = round(
+            $subtotalProducto * (($detalle->iva_porcentaje ?? 0) / 100),
+            2
+        );
+
+        $subtotal += $subtotalProducto;
+        $ivaTotal += $ivaProducto;
+    }
+
+    /* CALCULAR TOTAL */
+
+    $total = round($subtotal + $ivaTotal, 2);
+
     /* MOSTRAR CONFIRMACIÓN */
+
     return view(
         'confirmar-pedido',
         compact(
             'detalles',
+            'subtotal',
+            'ivaTotal',
             'total'
         )
     );
@@ -1376,10 +1490,15 @@ Route::post('/carrito/realizar-pedido', function () {
     if (session('tipo_usuario') !== 'cliente') {
         return redirect('/login');
     }
+    /* VALIDAR FORMA DE PAGO */
+
+    $datos = request()->validate([
+        'forma_pago' => 'required|in:Efectivo,Transferencia'
+    ]);
 
     try {
 
-        return DB::transaction(function () {
+        return DB::transaction(function () use ($datos) {
 
             /* OBTENER Y BLOQUEAR CARRITO */
 
@@ -1414,7 +1533,8 @@ Route::post('/carrito/realizar-pedido', function () {
                     'detalle_carrito.cantidad',
                     'productos.nombre',
                     'productos.precio',
-                    'productos.descuento_porcentaje'
+                    'productos.descuento_porcentaje',
+                    'productos.iva_porcentaje'
                 )
                 ->lockForUpdate()
                 ->get();
@@ -1465,9 +1585,10 @@ Route::post('/carrito/realizar-pedido', function () {
                 }
             }
 
-            /* CALCULAR TOTAL CON DESCUENTOS */
+            /* CALCULAR SUBTOTAL E IVA */
 
-            $total = 0;
+            $subtotalPedido = 0;
+            $ivaPedido = 0;
 
             foreach ($detalles as $detalle) {
 
@@ -1478,15 +1599,25 @@ Route::post('/carrito/realizar-pedido', function () {
                     2
                 );
 
-                $subtotal = round(
+                $subtotalProducto = round(
                     $precioFinal * $detalle->cantidad,
                     2
                 );
 
-                $total += $subtotal;
+                $ivaPorcentaje = $detalle->iva_porcentaje ?? 0;
+
+                $ivaProducto = round(
+                    $subtotalProducto * ($ivaPorcentaje / 100),
+                    2
+                );
+
+                $subtotalPedido += $subtotalProducto;
+                $ivaPedido += $ivaProducto;
             }
 
-            $total = round($total, 2);
+            $subtotalPedido = round($subtotalPedido, 2);
+            $ivaPedido = round($ivaPedido, 2);
+            $totalPedido = round($subtotalPedido + $ivaPedido, 2);
 
             /* CREAR PEDIDO */
 
@@ -1495,8 +1626,10 @@ Route::post('/carrito/realizar-pedido', function () {
             $idPedido = DB::table('pedidos')->insertGetId([
                 'id_cliente' => session('cliente_id'),
                 'id_estado' => 1,
-                'total' => $total,
-                'forma_pago' => 'Pago en tienda',
+                'subtotal' => $subtotalPedido,
+                'iva' => $ivaPedido,
+                'total' => $totalPedido,
+                'forma_pago' => $datos['forma_pago'], 
                 'fecha_pedido' => $ahora,
                 'fecha_limite_pago' => $ahora->copy()->addHours(24),
                 'created_at' => $ahora,
@@ -1514,8 +1647,15 @@ Route::post('/carrito/realizar-pedido', function () {
                     2
                 );
 
-                $subtotal = round(
+                $subtotalProducto = round(
                     $precioFinal * $detalle->cantidad,
+                    2
+                );
+
+                $ivaPorcentaje = $detalle->iva_porcentaje ?? 0;
+
+                $ivaProducto = round(
+                    $subtotalProducto * ($ivaPorcentaje / 100),
                     2
                 );
 
@@ -1527,7 +1667,9 @@ Route::post('/carrito/realizar-pedido', function () {
                     'cantidad' => $detalle->cantidad,
                     'precio_unitario' => $precioFinal,
                     'descuento_porcentaje' => $descuento,
-                    'subtotal' => $subtotal,
+                    'subtotal' => $subtotalProducto,
+                    'iva_porcentaje' => $ivaPorcentaje,
+                    'iva' => $ivaProducto,
                     'created_at' => $ahora,
                     'updated_at' => $ahora,
                 ]);
@@ -1573,7 +1715,6 @@ Route::post('/carrito/realizar-pedido', function () {
 /* ========================================
 MOSTRAR PEDIDO
 ======================================== */
-
 
 Route::get('/pedido/{id}', function ($id) {
 
@@ -1637,6 +1778,40 @@ Route::get('/pedido/{id}', function ($id) {
         )
     );
 });
+
+/* PDF - INSTRUCCIONES DE TRANSFERENCIA */
+
+Route::get('/pedido/{id}/transferencia', function ($id) {
+
+    /* VERIFICAR QUE SEA CLIENTE */
+    if (session('tipo_usuario') !== 'cliente') {
+        return redirect('/login');
+    }
+
+    /* OBTENER PEDIDO DEL CLIENTE */
+    $pedido = DB::table('pedidos')
+        ->where('id', $id)
+        ->where('id_cliente', session('cliente_id'))
+        ->where('forma_pago', 'Transferencia')
+        ->where('id_estado', 1)
+        ->first();
+
+    /* VERIFICAR PEDIDO */
+    if (!$pedido) {
+        abort(404);
+    }
+
+    /* GENERAR PDF */
+    $pdf = Pdf::loadView(
+        'pdf.transferencia',
+        compact('pedido')
+    );
+
+    return $pdf->download(
+        'instrucciones-transferencia-pedido-' . $pedido->id . '.pdf'
+    );
+});
+
 /* ========================================
 MIS PEDIDOS - CLIENTE
 ======================================== */
@@ -1755,10 +1930,12 @@ Route::post('/inventario/agregar', function (Request $request) {
         'descripcion' => 'required|string|max:255',
         'precio' => 'required|numeric|min:1',
         'descuento_porcentaje' => 'required|integer|in:0,5,10,15,20,25,30,35,40',
+        'iva_porcentaje' => 'required|integer|in:0,16',
         'stock' => 'required|integer|min:0',
         'id_categoria' => 'required',
         'id_estado' => 'required',
-        'imagen' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+        'imagenes' => 'nullable|array',
+        'imagenes.*' => 'image|mimes:jpg,jpeg,png|max:2048'
     ]);
 
 
@@ -1779,18 +1956,24 @@ Route::post('/inventario/agregar', function (Request $request) {
 
 
     /* ========================================
-    GUARDAR IMAGEN
-    ========================================= */
+GUARDAR IMÁGENES
+========================================= */
 
-    $imagen = null;
+    $imagenesGuardadas = [];
 
-    if ($request->hasFile('imagen')) {
+    if ($request->hasFile('imagenes')) {
 
-        $imagen =
-            $request->file('imagen')
-            ->store('productos', 'public');
+        foreach ($request->file('imagenes') as $archivo) {
+
+            $ruta = $archivo->store('productos', 'public');
+
+            $imagenesGuardadas[] = $ruta;
+        }
     }
 
+    /* PRIMERA IMAGEN COMO PRINCIPAL */
+
+    $imagen = $imagenesGuardadas[0] ?? null;
 
     /* ========================================
     GUARDAR PRODUCTO
@@ -1803,12 +1986,25 @@ Route::post('/inventario/agregar', function (Request $request) {
         'descripcion' => $request->descripcion,
         'precio' => $request->precio,
         'descuento_porcentaje' => $request->descuento_porcentaje,
+        'iva_porcentaje' => $request->iva_porcentaje,
         'stock' => $stock,
         'id_categoria' => $request->id_categoria,
         'id_estado' => $estado,
         'imagen' => $imagen
     ]);
 
+    /* ========================================
+    GUARDAR IMÁGENES ADICIONALES
+    ========================================= */
+
+    foreach (array_slice($imagenesGuardadas, 1) as $indice => $ruta) {
+
+        DB::table('producto_imagenes')->insert([
+            'id_producto' => $idProducto,
+            'imagen' => $ruta,
+            'orden' => $indice + 1
+        ]);
+    }
 
     /* ========================================
     GUARDAR ATRIBUTOS DEL PRODUCTO
@@ -1903,6 +2099,12 @@ Route::get('/inventario/editar/{id}', function ($id) {
             'valor'
         )
         ->get();
+    /* OBTENER IMÁGENES ADICIONALES */
+
+    $imagenesProducto = DB::table('producto_imagenes')
+        ->where('id_producto', $id)
+        ->orderBy('orden')
+        ->get();
 
     /* MOSTRAR FORMULARIO */
 
@@ -1913,10 +2115,12 @@ Route::get('/inventario/editar/{id}', function ($id) {
             'categorias',
             'estados',
             'atributosPorCategoria',
-            'atributosProducto'
+            'atributosProducto',
+            'imagenesProducto'
         )
     );
 });
+
 /* GUARDAR CAMBIOS */
 
 Route::post('/inventario/editar/{id}', function (Request $request, $id) {
@@ -1934,10 +2138,17 @@ Route::post('/inventario/editar/{id}', function (Request $request, $id) {
         'descripcion' => 'required|string|max:255',
         'precio' => 'required|numeric|min:1',
         'descuento_porcentaje' => 'required|integer|in:0,5,10,15,20,25,30,35,40',
+        'iva_porcentaje' => 'required|integer|in:0,16',
         'stock' => 'required|integer|min:0',
         'id_categoria' => 'required',
         'id_estado' => 'required',
-        'imagen' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+
+        'imagenes' => 'nullable|array',
+        'imagenes.*' => 'image|mimes:jpg,jpeg,png|max:2048',
+
+        'eliminar_imagen_principal' => 'nullable|boolean',
+        'eliminar_imagenes' => 'nullable|array',
+        'eliminar_imagenes.*' => 'integer'
     ]);
 
 
@@ -1966,41 +2177,100 @@ Route::post('/inventario/editar/{id}', function (Request $request, $id) {
         'descripcion' => $request->descripcion,
         'precio' => $request->precio,
         'descuento_porcentaje' => $request->descuento_porcentaje,
+        'iva_porcentaje' => $request->iva_porcentaje,
         'stock' => $stock,
         'id_categoria' => $request->id_categoria,
         'id_estado' => $estado
     ];
 
 
-    /* ACTUALIZAR IMAGEN */
 
-    if ($request->hasFile('imagen')) {
+    /* ========================================
+       ACTUALIZAR IMÁGENES DEL PRODUCTO
+    ========================================= */
 
-        $productoViejo =
-            DB::table('productos')
-            ->where('id_producto', $id)
-            ->first();
+    $productoViejo = DB::table('productos')
+        ->where('id_producto', $id)
+        ->first();
+
+    $imagenPrincipal = $productoViejo->imagen ?? null;
 
 
-        if (
-            $productoViejo &&
-            $productoViejo->imagen
-        ) {
+    /* ELIMINAR IMAGEN PRINCIPAL */
 
-            Storage::disk('public')
-                ->delete($productoViejo->imagen);
+    if ($request->boolean('eliminar_imagen_principal')) {
+
+        if ($imagenPrincipal) {
+            Storage::disk('public')->delete($imagenPrincipal);
         }
 
-
-        $imagen =
-            $request->file('imagen')
-            ->store('productos', 'public');
-
-
-        $datos['imagen'] = $imagen;
+        $imagenPrincipal = null;
+        $datos['imagen'] = null;
     }
 
 
+    /* ELIMINAR IMÁGENES ADICIONALES SELECCIONADAS */
+
+    if ($request->has('eliminar_imagenes')) {
+
+        $imagenesEliminar = DB::table('producto_imagenes')
+            ->where('id_producto', $id)
+            ->whereIn('id', $request->eliminar_imagenes)
+            ->get();
+
+        foreach ($imagenesEliminar as $foto) {
+            Storage::disk('public')->delete($foto->imagen);
+        }
+
+        DB::table('producto_imagenes')
+            ->where('id_producto', $id)
+            ->whereIn('id', $request->eliminar_imagenes)
+            ->delete();
+    }
+
+
+    /* OBTENER IMÁGENES ADICIONALES RESTANTES */
+
+    $imagenesRestantes = DB::table('producto_imagenes')
+        ->where('id_producto', $id)
+        ->orderBy('orden')
+        ->get();
+
+
+    /* ASIGNAR UNA IMAGEN PRINCIPAL SI NO EXISTE */
+
+    if (!$imagenPrincipal && $imagenesRestantes->isNotEmpty()) {
+
+        $primeraImagen = $imagenesRestantes->first();
+
+        $imagenPrincipal = $primeraImagen->imagen;
+        $datos['imagen'] = $imagenPrincipal;
+
+        DB::table('producto_imagenes')
+            ->where('id', $primeraImagen->id)
+            ->delete();
+    }
+    /* GUARDAR NUEVAS IMÁGENES */
+    if ($request->hasFile('imagenes')) {
+        $orden = DB::table('producto_imagenes')
+            ->where('id_producto', $id)
+            ->max('orden') ?? 0;
+        foreach ($request->file('imagenes') as $archivo) {
+            $ruta = $archivo->store('productos', 'public');
+            /* PRIMERA IMAGEN COMO PRINCIPAL */
+            if (!$imagenPrincipal) {
+                $imagenPrincipal = $ruta;
+                $datos['imagen'] = $ruta;
+            } else {
+                $orden++;
+                DB::table('producto_imagenes')->insert([
+                    'id_producto' => $id,
+                    'imagen' => $ruta,
+                    'orden' => $orden
+                ]);
+            }
+        }
+    }
     /* ACTUALIZAR PRODUCTO */
 
     DB::table('productos')
@@ -2607,6 +2877,7 @@ Route::get('/reportar-falla', function () {
 });
 
 
+
 /* GUARDAR REPORTE DE FALLA */
 Route::post('/reportar-falla', function (Request $request) {
 
@@ -2618,18 +2889,38 @@ Route::post('/reportar-falla', function (Request $request) {
         'descripcion' => 'required|string|max:1000',
         'id_producto' => 'nullable|integer',
         'modelo' => 'nullable|string|max:100',
+        'fotografias' => 'nullable|array',
+        'fotografias.*' => 'image|mimes:jpg,jpeg,png|max:2048',
     ]);
 
-    DB::table('reportes')->insert([
+    // GUARDAR REPORTE
+    $idReporte = DB::table('reportes')->insertGetId([
         'id_cliente' => session('cliente_id'),
         'id_producto' => $request->id_producto ?: null,
         'descripcion' => $request->descripcion,
         'id_estado' => 1,
     ]);
 
+    // GUARDAR FOTOGRAFÍAS
+    if ($request->hasFile('fotografias')) {
+
+        foreach ($request->file('fotografias') as $fotografia) {
+
+            $rutaImagen = $fotografia->store('reportes', 'public');
+
+            DB::table('reporte_imagenes')->insert([
+                'id_reporte' => $idReporte,
+                'imagen' => $rutaImagen,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
+
     return redirect('/reportar-falla')
         ->with('success', 'Reporte enviado correctamente.');
 });
+
 
 /* REPORTES - EMPLEADO */
 Route::get('/reportes', function () {
@@ -2655,8 +2946,35 @@ Route::get('/reportes', function () {
         ->orderBy('reportes.fecha', 'asc')
         ->get();
 
-    return view('reportes', compact('reportes'));
+    // OBTENER FOTOGRAFÍAS DE LOS REPORTES
+    $imagenesReportes = DB::table('reporte_imagenes')
+        ->orderBy('id')
+        ->get()
+        ->groupBy('id_reporte');
+
+    return view('reportes', compact('reportes', 'imagenesReportes'));
 });
+/* OBTENER FOTOGRAFÍAS DE UN REPORTE */
+Route::get('/reportes/{id}/imagenes', function ($id) {
+
+    if (session('tipo_usuario') !== 'empleado') {
+        return response()->json([], 403);
+    }
+
+    $imagenes = DB::table('reporte_imagenes')
+        ->where('id_reporte', $id)
+        ->orderBy('id')
+        ->get()
+        ->map(function ($imagen) {
+
+            return [
+                'url' => asset('storage/' . $imagen->imagen)
+            ];
+        });
+
+    return response()->json($imagenes);
+});
+
 Route::post('/reportes/estado', function (Illuminate\Http\Request $request) {
 
     if (session('tipo_usuario') !== 'empleado') {
