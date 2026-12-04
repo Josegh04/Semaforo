@@ -339,8 +339,8 @@
                     </div>
 
                     <span class="inv-total">
-                        {{ count($productos) }}
-                        {{ count($productos) === 1 ? 'producto' : 'productos' }}
+                        {{ $productos->total() }}
+                        {{ $productos->total() === 1 ? 'producto' : 'productos' }}
                     </span>
 
                 </div>
@@ -545,12 +545,16 @@
 
                 </div>
 
+                {{-- PAGINACIÓN DE INVENTARIO --}}
+                <div class="paginacion-productos">
+                    {{ $productos->links() }}
+                </div>
+
             </section>
 
-
             <!-- ========================================
-                 NOTA INFORMATIVA
-            ========================================= -->
+     NOTA INFORMATIVA
+========================================= -->
 
             <div class="inv-nota">
 

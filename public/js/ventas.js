@@ -243,6 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
                         });
+                    actualizarCambio();
 
                 } else {
 
@@ -268,33 +269,93 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
+
 /* ========================================
    FORMA DE PAGO DE LA VENTA
 ======================================== */
-
 const formaPago = document.getElementById('forma_pago');
 const contenedorReferencia = document.getElementById('contenedor-referencia');
 const referenciaPago = document.getElementById('referencia_pago');
+const contenedorEfectivo = document.getElementById('contenedor-efectivo');
+const efectivoRecibido = document.getElementById('efectivo_recibido');
+const mensajeCambio = document.getElementById('mensaje-cambio');
+const cambioCalculado = document.getElementById('cambio-calculado');
 
-if (formaPago && contenedorReferencia && referenciaPago) {
-
-    formaPago.addEventListener('change', function () {
-
-        if (formaPago.value === 'transferencia') {
-
-            contenedorReferencia.hidden = false;
-            referenciaPago.required = true;
-
-        } else {
-
-            contenedorReferencia.hidden = true;
-            referenciaPago.required = false;
-            referenciaPago.value = '';
-
-        }
-
+function actualizarCambio() {
+    if (!efectivoRecibido || !mensajeCambio || !cambioCalculado) {
+        return;
+    }
+    const totalTexto = document.getElementById('total-venta')?.textContent || '0';
+    const totalVenta = parseFloat(totalTexto.replace(/[^0-9.-]/g, '')) || 0;
+    const efectivo = parseFloat(efectivoRecibido.value);
+    if (efectivoRecibido.value === '' || isNaN(efectivo) || efectivo < totalVenta) {
+        mensajeCambio.hidden = true;
+        return;
+    }
+    const cambio = Math.round((efectivo - totalVenta) * 100) / 100;
+    cambioCalculado.textContent = '$' + cambio.toLocaleString('es-MX', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     });
-
+    mensajeCambio.hidden = false;
+}
+if (formaPago) {
+    formaPago.addEventListener('change', function () {
+        if (formaPago.value === 'transferencia') {
+            if (contenedorReferencia) {
+                contenedorReferencia.hidden = false;
+            }
+            if (referenciaPago) {
+                referenciaPago.required = true;
+            }
+            if (contenedorEfectivo) {
+                contenedorEfectivo.hidden = true;
+            }
+            if (efectivoRecibido) {
+                efectivoRecibido.required = false;
+                efectivoRecibido.value = '';
+            }
+            if (mensajeCambio) {
+                mensajeCambio.hidden = true;
+            }
+        } else if (formaPago.value === 'efectivo') {
+            if (contenedorReferencia) {
+                contenedorReferencia.hidden = true;
+            }
+            if (referenciaPago) {
+                referenciaPago.required = false;
+                referenciaPago.value = '';
+            }
+            if (contenedorEfectivo) {
+                contenedorEfectivo.hidden = false;
+            }
+            if (efectivoRecibido) {
+                efectivoRecibido.required = true;
+            }
+            actualizarCambio();
+        } else {
+            if (contenedorReferencia) {
+                contenedorReferencia.hidden = true;
+            }
+            if (referenciaPago) {
+                referenciaPago.required = false;
+                referenciaPago.value = '';
+            }
+            if (contenedorEfectivo) {
+                contenedorEfectivo.hidden = true;
+            }
+            if (efectivoRecibido) {
+                efectivoRecibido.required = false;
+                efectivoRecibido.value = '';
+            }
+            if (mensajeCambio) {
+                mensajeCambio.hidden = true;
+            }
+        }
+    });
+}
+if (efectivoRecibido) {
+    efectivoRecibido.addEventListener('input', actualizarCambio);
 }
 
 

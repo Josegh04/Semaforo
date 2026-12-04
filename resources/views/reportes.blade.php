@@ -123,6 +123,26 @@
                     <i class="bi bi-tools"></i>
                     <h2>Lista de reportes</h2>
                 </header>
+                {{-- BUSCADOR DE REPORTES --}}
+                <form method="GET" action="/reportes" class="rp-busqueda">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="search"
+                        name="buscar"
+                        value="{{ request('buscar') }}"
+                        placeholder="Buscar por cliente, teléfono, equipo o problema..."
+                        autocomplete="off"
+                        aria-label="Buscar reportes">
+
+                    @if (request()->filled('buscar'))
+                    <a href="/reportes" class="rp-busqueda-limpiar" aria-label="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                    @endif
+
+                </form>
 
                 <div class="rp-tabla-wrap tabla-reportes">
                     <table class="rp-tabla">
@@ -257,121 +277,121 @@
 
         </div>
     </main>
-<!-- ========== VENTANA DEL REPORTE ========== -->
-<div id="modal-reporte" class="modal-reporte">
+    <!-- ========== VENTANA DEL REPORTE ========== -->
+    <div id="modal-reporte" class="modal-reporte">
 
-    <div class="modal-reporte-contenido">
+        <div class="modal-reporte-contenido">
 
-        <!-- ENCABEZADO -->
-        <div class="rp-modal-encabezado">
-            <div>
-                <span class="rp-modal-subtitulo">ATENCIÓN AL CLIENTE</span>
-                <h2>Detalle del reporte</h2>
+            <!-- ENCABEZADO -->
+            <div class="rp-modal-encabezado">
+                <div>
+                    <span class="rp-modal-subtitulo">ATENCIÓN AL CLIENTE</span>
+                    <h2>Detalle del reporte</h2>
+                </div>
+
+                <button type="button" id="cerrar-modal-reporte"
+                    class="modal-reporte-cerrar" aria-label="Cerrar">
+                    ✕
+                </button>
             </div>
 
-            <button type="button" id="cerrar-modal-reporte"
-                class="modal-reporte-cerrar" aria-label="Cerrar">
-                ✕
-            </button>
+            <!-- DATOS DEL CLIENTE -->
+            <section class="rp-modal-seccion">
+                <h3><i class="bi bi-person-circle"></i> Información del cliente</h3>
+
+                <div class="rp-modal-info-grid">
+                    <div class="modal-reporte-dato">
+                        <strong>Cliente</strong>
+                        <span id="modal-cliente"></span>
+                    </div>
+
+                    <div class="modal-reporte-dato">
+                        <strong>Teléfono</strong>
+                        <span id="modal-telefono"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EQUIPO REPORTADO -->
+            <section class="rp-modal-seccion">
+                <h3><i class="bi bi-tools"></i> Equipo reportado</h3>
+
+                <div class="rp-modal-equipo">
+                    <div class="modal-reporte-imagen">
+                        <img id="modal-imagen" src=""
+                            alt="Imagen del producto reportado">
+                    </div>
+
+                    <div class="rp-modal-equipo-nombre">
+                        <span>Producto</span>
+                        <strong id="modal-producto"></strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DESCRIPCIÓN DE LA FALLA -->
+            <section class="rp-modal-seccion rp-modal-problema">
+                <h3><i class="bi bi-exclamation-triangle-fill"></i> Descripción de la falla</h3>
+
+                <p id="modal-descripcion"></p>
+            </section>
+
+            <!-- FOTOGRAFÍAS DEL CLIENTE -->
+            <section class="rp-modal-seccion rp-modal-evidencias">
+                <h3><i class="bi bi-camera-fill"></i> Fotografías de la falla</h3>
+
+                <div id="modal-fotografias"
+                    class="modal-reporte-fotografias"
+                    style="display: none;">
+                </div>
+
+                <p id="modal-sin-fotografias" class="rp-modal-sin-fotos"
+                    style="display: none;">
+                    El cliente no adjuntó fotografías.
+                </p>
+            </section>
+
+            <!-- FECHA Y ESTADO -->
+            <section class="rp-modal-seccion">
+                <h3><i class="bi bi-clipboard-check"></i> Seguimiento del reporte</h3>
+
+                <div class="rp-modal-info-grid">
+
+                    <div class="modal-reporte-dato">
+                        <strong>Fecha del reporte</strong>
+                        <span id="modal-fecha"></span>
+                    </div>
+
+                    <div class="modal-reporte-dato rp-modal-estado">
+                        <strong>Estado</strong>
+
+                        <select id="modal-estado" class="select-estado-reporte">
+                            <option value="1">Pendiente</option>
+                            <option value="2">En revisión</option>
+                            <option value="3">Atendido</option>
+                        </select>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- BOTONES -->
+            <div class="rp-modal-botones">
+
+                <button type="button" id="guardar-estado-reporte"
+                    class="btn btn-primary rp-btn-modal">
+                    <i class="bi bi-floppy-fill"></i> Guardar cambios
+                </button>
+
+                <button type="button" id="agendar-cita-reporte"
+                    class="btn btn-primary rp-btn-modal rp-btn-modal-out">
+                    <i class="bi bi-calendar-plus-fill"></i> Agendar cita
+                </button>
+
+            </div>
+
         </div>
-
-        <!-- DATOS DEL CLIENTE -->
-        <section class="rp-modal-seccion">
-            <h3><i class="bi bi-person-circle"></i> Información del cliente</h3>
-
-            <div class="rp-modal-info-grid">
-                <div class="modal-reporte-dato">
-                    <strong>Cliente</strong>
-                    <span id="modal-cliente"></span>
-                </div>
-
-                <div class="modal-reporte-dato">
-                    <strong>Teléfono</strong>
-                    <span id="modal-telefono"></span>
-                </div>
-            </div>
-        </section>
-
-        <!-- EQUIPO REPORTADO -->
-        <section class="rp-modal-seccion">
-            <h3><i class="bi bi-tools"></i> Equipo reportado</h3>
-
-            <div class="rp-modal-equipo">
-                <div class="modal-reporte-imagen">
-                    <img id="modal-imagen" src=""
-                        alt="Imagen del producto reportado">
-                </div>
-
-                <div class="rp-modal-equipo-nombre">
-                    <span>Producto</span>
-                    <strong id="modal-producto"></strong>
-                </div>
-            </div>
-        </section>
-
-        <!-- DESCRIPCIÓN DE LA FALLA -->
-        <section class="rp-modal-seccion rp-modal-problema">
-            <h3><i class="bi bi-exclamation-triangle-fill"></i> Descripción de la falla</h3>
-
-            <p id="modal-descripcion"></p>
-        </section>
-
-        <!-- FOTOGRAFÍAS DEL CLIENTE -->
-        <section class="rp-modal-seccion rp-modal-evidencias">
-            <h3><i class="bi bi-camera-fill"></i> Fotografías de la falla</h3>
-
-            <div id="modal-fotografias"
-                class="modal-reporte-fotografias"
-                style="display: none;">
-            </div>
-
-            <p id="modal-sin-fotografias" class="rp-modal-sin-fotos"
-                style="display: none;">
-                El cliente no adjuntó fotografías.
-            </p>
-        </section>
-
-        <!-- FECHA Y ESTADO -->
-        <section class="rp-modal-seccion">
-            <h3><i class="bi bi-clipboard-check"></i> Seguimiento del reporte</h3>
-
-            <div class="rp-modal-info-grid">
-
-                <div class="modal-reporte-dato">
-                    <strong>Fecha del reporte</strong>
-                    <span id="modal-fecha"></span>
-                </div>
-
-                <div class="modal-reporte-dato rp-modal-estado">
-                    <strong>Estado</strong>
-
-                    <select id="modal-estado" class="select-estado-reporte">
-                        <option value="1">Pendiente</option>
-                        <option value="2">En revisión</option>
-                        <option value="3">Atendido</option>
-                    </select>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- BOTONES -->
-        <div class="rp-modal-botones">
-
-            <button type="button" id="guardar-estado-reporte"
-                class="btn btn-primary rp-btn-modal">
-                <i class="bi bi-floppy-fill"></i> Guardar cambios
-            </button>
-
-            <button type="button" id="agendar-cita-reporte"
-                class="btn btn-primary rp-btn-modal rp-btn-modal-out">
-                <i class="bi bi-calendar-plus-fill"></i> Agendar cita
-            </button>
-
-        </div>
-
     </div>
-</div>
 
     <!-- ========== MODAL AGENDAR CITA ========== -->
     <div id="modal-agendar-cita" class="modal-reporte">

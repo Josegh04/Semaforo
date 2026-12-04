@@ -90,20 +90,19 @@ Route::get('/prueba-rapidez', function () {
 
 /* PRODUCTOS */
 Route::get('/productos', function (Illuminate\Http\Request $request) {
-
     /* FILTROS */
     $buscar = trim($request->input('buscar', ''));
-
     $categoria = $request->input('categoria', []);
     $marca = $request->input('marca', []);
-
     // Asegurar que los filtros sean arreglos
-    $categoria = is_array($categoria) ? $categoria : [];
-    $marca = is_array($marca) ? $marca : [];
-
+    $categoria = is_array($categoria)
+        ? $categoria
+        : ($categoria !== '' ? [$categoria] : []);
+    $marca = is_array($marca)
+        ? $marca
+        : ($marca !== '' ? [$marca] : []);
     $precioMin = trim($request->input('precio_min', ''));
     $precioMax = trim($request->input('precio_max', ''));
-
     /* CONSULTA DE PRODUCTOS */
     $consulta = DB::table('productos')
         ->leftJoin(
@@ -147,8 +146,8 @@ Route::get('/productos', function (Illuminate\Http\Request $request) {
         $consulta->where('productos.precio', '<=', $precioMax);
     }
 
-    /* OBTENER PRODUCTOS */
-    $productos = $consulta->get();
+    /* OBTENER PRODUCTOS CON PAGINACIÓN */
+    $productos = $consulta->paginate(12)->withQueryString();
 
     /* OBTENER CATEGORÍAS */
     $categorias = DB::table('categorias')
@@ -662,108 +661,86 @@ Route::post('/venta/actualizar/{id}', function (Request $request, $id) {
 /* ========================================
    VENTAS - CONFIRMAR Y REGISTRAR
 ======================================== */
-
 Route::post('/venta/confirmar', function (Request $request) {
-
     /* VERIFICAR QUE SEA VENDEDOR */
-
     if (
         session('tipo_usuario') !== 'empleado' ||
         session('empleado_puesto') !== 'Vendedor'
     ) {
         abort(403);
     }
-
     /* VALIDAR FORMA DE PAGO */
-
     $formaPago = $request->input('forma_pago');
     $referenciaPago = trim($request->input('referencia_pago', ''));
-
     if (!in_array($formaPago, ['efectivo', 'transferencia'])) {
         return redirect('/venta')->with('error', 'Selecciona una forma de pago válida.');
     }
-
     if ($formaPago === 'transferencia' && $referenciaPago === '') {
         return redirect('/venta')->with('error', 'Ingresa el folio de la transferencia.');
     }
-
     if (strlen($referenciaPago) > 255) {
         return redirect('/venta')->with('error', 'El folio de la transferencia es demasiado largo.');
     }
-
+    /* VALIDAR EFECTIVO RECIBIDO */
+    $efectivoRecibido = null;
+    if ($formaPago === 'efectivo') {
+        $entradaEfectivo = $request->input('efectivo_recibido');
+        if ($entradaEfectivo === null || $entradaEfectivo === '' || !is_numeric($entradaEfectivo)) {
+            return redirect('/venta')->with('error', 'Ingresa el efectivo recibido.');
+        }
+        $efectivoRecibido = round((float) $entradaEfectivo, 2);
+        if ($efectivoRecibido < 0) {
+            return redirect('/venta')->with('error', 'El efectivo recibido no puede ser negativo.');
+        }
+    }
     /* OBTENER VENTA ACTUAL */
-
     $ventaActual = session('venta_actual', []);
-
     if (empty($ventaActual)) {
         return redirect('/venta')->with('error', 'No hay productos en la venta.');
     }
-
     try {
-
         /* REGISTRAR VENTA EN UNA TRANSACCIÓN */
-
         $idVenta = DB::transaction(function () use (
             $ventaActual,
             $formaPago,
-            $referenciaPago
+            $referenciaPago,
+            $efectivoRecibido
         ) {
-
             $detalles = [];
-
             $subtotalVenta = 0;
             $ivaVenta = 0;
-
             /* VERIFICAR STOCK Y CALCULAR IMPORTES */
-
             foreach ($ventaActual as $id => $detalle) {
-
                 $producto = DB::table('productos')
                     ->where('id_producto', $id)
                     ->lockForUpdate()
                     ->first();
-
                 if (!$producto) {
                     throw new \Exception('Uno de los productos ya no existe.');
                 }
-
                 $cantidad = (int) $detalle['cantidad'];
-
                 $stockDisponible = $producto->stock - $producto->stock_reservado;
-
                 if ($cantidad < 1 || $cantidad > $stockDisponible) {
                     throw new \Exception(
                         'No hay suficiente stock de ' . $producto->nombre . '.'
                     );
                 }
-
                 $precioUnitario = (float) $producto->precio;
                 $descuento = (int) $producto->descuento_porcentaje;
-
                 /* APLICAR DESCUENTO */
-
                 $precioFinal = $precioUnitario * (1 - $descuento / 100);
-
                 /* CALCULAR SUBTOTAL */
-
                 $subtotal = round($precioFinal * $cantidad, 2);
-
                 /* CALCULAR IVA */
-
                 $ivaPorcentaje = (int) ($producto->iva_porcentaje ?? 0);
-
                 $iva = round(
                     $subtotal * ($ivaPorcentaje / 100),
                     2
                 );
-
                 /* TOTAL DE LA LÍNEA */
-
                 $totalProducto = $subtotal + $iva;
-
                 $subtotalVenta += $subtotal;
                 $ivaVenta += $iva;
-
                 $detalles[] = [
                     'id_producto' => $producto->id_producto,
                     'cantidad' => $cantidad,
@@ -776,18 +753,22 @@ Route::post('/venta/confirmar', function (Request $request) {
                     'id_estado' => $producto->id_estado
                 ];
             }
-
             /* CALCULAR TOTAL FINAL */
-
             $subtotalVenta = round($subtotalVenta, 2);
             $ivaVenta = round($ivaVenta, 2);
-
-            $totalVenta = $subtotalVenta + $ivaVenta;
-
+            $totalVenta = round($subtotalVenta + $ivaVenta, 2);
+            /* CALCULAR CAMBIO */
+            $cambio = null;
+            if ($formaPago === 'efectivo') {
+                if ($efectivoRecibido < $totalVenta) {
+                    throw new \Exception(
+                        'El efectivo recibido es menor al total de la venta.'
+                    );
+                }
+                $cambio = round($efectivoRecibido - $totalVenta, 2);
+            }
             /* GUARDAR ENCABEZADO DE LA VENTA */
-
             $ahora = now();
-
             $idVenta = DB::table('ventas')->insertGetId([
                 'id_empleado' => session('empleado_id'),
                 'subtotal' => $subtotalVenta,
@@ -797,15 +778,14 @@ Route::post('/venta/confirmar', function (Request $request) {
                 'referencia_pago' => $formaPago === 'transferencia'
                     ? $referenciaPago
                     : null,
+                'efectivo_recibido' => $efectivoRecibido,
+                'cambio' => $cambio,
                 'fecha_venta' => $ahora,
                 'created_at' => $ahora,
                 'updated_at' => $ahora
             ]);
-
             /* GUARDAR DETALLES Y DESCONTAR INVENTARIO */
-
             foreach ($detalles as $detalle) {
-
                 DB::table('detalle_venta')->insert([
                     'id_venta' => $idVenta,
                     'id_producto' => $detalle['id_producto'],
@@ -818,43 +798,33 @@ Route::post('/venta/confirmar', function (Request $request) {
                     'created_at' => $ahora,
                     'updated_at' => $ahora
                 ]);
-
                 $actualizacion = [
                     'stock' => $detalle['stock_nuevo']
                 ];
-
                 /* NO MODIFICAR PRODUCTOS DESCONTINUADOS */
-
                 if ($detalle['id_estado'] != 3) {
                     $actualizacion['id_estado'] =
                         $detalle['stock_nuevo'] > 0 ? 1 : 2;
                 }
-
                 DB::table('productos')
                     ->where('id_producto', $detalle['id_producto'])
                     ->update($actualizacion);
             }
-
             return $idVenta;
         });
-
         /* VACIAR VENTA ACTUAL SOLO SI SE REGISTRÓ CORRECTAMENTE */
-
         session()->forget('venta_actual');
-
         return redirect('/venta')->with(
             'success',
             'Venta #' . $idVenta . ' registrada correctamente.'
         );
     } catch (\Throwable $e) {
-
         return redirect('/venta')->with(
             'error',
             $e->getMessage()
         );
     }
 });
-
 /* ========================================
    VENTAS - MOSTRAR CARRITO ACTUAL
 ======================================== */
@@ -1630,7 +1600,7 @@ Route::post('/carrito/realizar-pedido', function () {
                 'subtotal' => $subtotalPedido,
                 'iva' => $ivaPedido,
                 'total' => $totalPedido,
-                'forma_pago' => $datos['forma_pago'], 
+                'forma_pago' => $datos['forma_pago'],
                 'fecha_pedido' => $ahora,
                 'fecha_limite_pago' => $ahora->copy()->addHours(24),
                 'created_at' => $ahora,
@@ -1802,9 +1772,8 @@ Route::get('/pedido/{id}/transferencia', function ($id) {
         abort(404);
     }
 
-    /* GENERAR PDF */
     $pdf = Pdf::loadView(
-        'pdf.transferencia',
+        'transferencia',
         compact('pedido')
     );
 
@@ -1854,13 +1823,10 @@ Route::get('/mis-pedidos', function () {
     );
 });
 /* INVENTARIO */
-
 Route::get('/inventario', function () {
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
     $productos = DB::table('productos')
         ->leftJoin('catalogo_estado_producto', 'productos.id_estado', '=', 'catalogo_estado_producto.id_estado')
         ->leftJoin('categorias', 'productos.id_categoria', '=', 'categorias.id_categoria')
@@ -1869,27 +1835,19 @@ Route::get('/inventario', function () {
             'catalogo_estado_producto.nombre_estado as estado',
             'categorias.nombre_categoria as categoria'
         )
-        ->get();
-
+        ->paginate(12);
     return view('inventario', compact('productos'));
 });
 /* FORM AGREGAR PRODUCTO */
-
 Route::get('/inventario/agregar', function () {
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
     /* OBTENER CATEGORÍAS */
-
     $categorias = DB::table('categorias')
         ->orderBy('nombre_categoria')
         ->get();
-
-
     /* OBTENER ATRIBUTOS DE CADA CATEGORÍA */
-
     $atributosPorCategoria = DB::table('categoria_atributos')
         ->join(
             'atributos',
@@ -2198,55 +2156,37 @@ Route::post('/inventario/editar/{id}', function (Request $request, $id) {
 
 
     /* ELIMINAR IMAGEN PRINCIPAL */
-
     if ($request->boolean('eliminar_imagen_principal')) {
-
         if ($imagenPrincipal) {
             Storage::disk('public')->delete($imagenPrincipal);
         }
-
         $imagenPrincipal = null;
         $datos['imagen'] = null;
     }
-
-
     /* ELIMINAR IMÁGENES ADICIONALES SELECCIONADAS */
-
     if ($request->has('eliminar_imagenes')) {
-
         $imagenesEliminar = DB::table('producto_imagenes')
             ->where('id_producto', $id)
             ->whereIn('id', $request->eliminar_imagenes)
             ->get();
-
         foreach ($imagenesEliminar as $foto) {
             Storage::disk('public')->delete($foto->imagen);
         }
-
         DB::table('producto_imagenes')
             ->where('id_producto', $id)
             ->whereIn('id', $request->eliminar_imagenes)
             ->delete();
     }
-
-
     /* OBTENER IMÁGENES ADICIONALES RESTANTES */
-
     $imagenesRestantes = DB::table('producto_imagenes')
         ->where('id_producto', $id)
         ->orderBy('orden')
         ->get();
-
-
     /* ASIGNAR UNA IMAGEN PRINCIPAL SI NO EXISTE */
-
     if (!$imagenPrincipal && $imagenesRestantes->isNotEmpty()) {
-
         $primeraImagen = $imagenesRestantes->first();
-
         $imagenPrincipal = $primeraImagen->imagen;
         $datos['imagen'] = $imagenPrincipal;
-
         DB::table('producto_imagenes')
             ->where('id', $primeraImagen->id)
             ->delete();
@@ -2273,30 +2213,18 @@ Route::post('/inventario/editar/{id}', function (Request $request, $id) {
         }
     }
     /* ACTUALIZAR PRODUCTO */
-
     DB::table('productos')
         ->where('id_producto', $id)
         ->update($datos);
-
-
     /* ELIMINAR ATRIBUTOS ANTERIORES */
-
     DB::table('producto_atributos')
         ->where('id_producto', $id)
         ->delete();
-
-
     /* GUARDAR NUEVOS ATRIBUTOS */
-
     if ($request->has('atributos')) {
-
         foreach ($request->atributos as $idAtributo => $valor) {
-
             $valor = trim($valor);
-
-
             if ($valor !== '') {
-
                 DB::table('producto_atributos')
                     ->insert([
                         'id_producto' => $id,
@@ -2306,25 +2234,18 @@ Route::post('/inventario/editar/{id}', function (Request $request, $id) {
             }
         }
     }
-
-
     /* REGRESAR */
-
     return redirect("/inventario/editar/$id")
         ->with(
             'success',
             'Producto actualizado correctamente.'
         );
 });
-
 /* LISTA ELIMINAR */
-
 Route::get('/inventario/eliminar', function () {
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
     $productos = DB::table('productos')
         ->leftJoin(
             'catalogo_estado_producto',
@@ -2344,50 +2265,36 @@ Route::get('/inventario/eliminar', function () {
             'categorias.nombre_categoria as categoria'
         )
         ->orderBy('productos.nombre')
-        ->get();
-
+        ->paginate(12);
     return view('eliminar_producto', compact('productos'));
 });
-
 /* CONFIRMAR ELIMINAR */
-
 Route::post('/inventario/eliminar/{id}', function ($id) {
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
     $producto = DB::table('productos')
         ->where('id_producto', $id)
         ->first();
-
     if ($producto && $producto->imagen) {
         Storage::disk('public')->delete($producto->imagen);
     }
-
     DB::table('productos')
         ->where('id_producto', $id)
         ->delete();
-
     return redirect('/inventario/eliminar')
         ->with('success', 'Producto eliminado correctamente.');
 });
-
 /* ========================================
 PEDIDOS - EMPLEADO
 ======================================== */
-
 Route::get('/pedidos', function () {
-
     /* VERIFICAR QUE SEA EMPLEADO */
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
-    /* OBTENER TODOS LOS PEDIDOS */
-
-    $pedidos = DB::table('pedidos')
+    /* CONSULTA DE PEDIDOS */
+    $consulta = DB::table('pedidos')
         ->join(
             'clientes',
             'pedidos.id_cliente',
@@ -2405,13 +2312,27 @@ Route::get('/pedidos', function () {
             'clientes.nombre as cliente_nombre',
             'clientes.apellido as cliente_apellido',
             'catalogo_estado_pedido.nombre_estado as estado'
-        )
-        ->orderBy(
-            'pedidos.fecha_pedido',
-            'desc'
-        )
-        ->get();
-
+        );
+    /* BUSCADOR */
+    if (request()->filled('buscar')) {
+        $buscar = trim(request('buscar'));
+        $consulta->where(function ($q) use ($buscar) {
+            $q->where('clientes.nombre', 'like', "%{$buscar}%")
+                ->orWhere('clientes.apellido', 'like', "%{$buscar}%")
+                ->orWhereRaw(
+                    "CONCAT(clientes.nombre, ' ', clientes.apellido) LIKE ?",
+                    ["%{$buscar}%"]
+                );
+            if (ctype_digit($buscar)) {
+                $q->orWhere('pedidos.id', $buscar);
+            }
+        });
+    }
+    /* OBTENER PEDIDOS CON PAGINACIÓN */
+    $pedidos = $consulta
+        ->orderBy('pedidos.fecha_pedido', 'desc')
+        ->paginate(12)
+        ->withQueryString();
     return view(
         'pedidos-empleado',
         compact('pedidos')
@@ -2913,66 +2834,43 @@ Route::post('/login', function (Request $request) {
             'empleado_nombre' => $empleado->nombre,
             'empleado_puesto' => $empleado->puesto,
         ]);
-
-
         return redirect('/');
     }
-
     // ==========================================
     // 3. SI NO EXISTE EN NINGUNA TABLA
     // ==========================================
-
     return back()
         ->withErrors(['correo' => 'Correo o contraseña incorrectos.'])
         ->withInput();
 });
-
-
 // CERRAR SESIÓN
-
 Route::post('/logout', function (Request $request) {
-
     $request->session()->invalidate();
-
     $request->session()->regenerateToken();
-
     return redirect('/login');
 });
-
-
 /* PANEL PRINCIPAL */
-
 Route::get('/panel', function () {
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
     return view('panel');
 });
 /* REPORTAR FALLA - FORMULARIO */
 Route::get('/reportar-falla', function () {
-
     if (session('tipo_usuario') !== 'cliente') {
         return redirect('/login');
     }
-
     $productos = DB::table('productos')
         ->where('id_estado', '!=', 3)
         ->get();
-
     return view('reportar_falla', compact('productos'));
 });
-
-
-
 /* GUARDAR REPORTE DE FALLA */
 Route::post('/reportar-falla', function (Request $request) {
-
     if (session('tipo_usuario') !== 'cliente') {
         return redirect('/login');
     }
-
     $request->validate([
         'descripcion' => 'required|string|max:1000',
         'id_producto' => 'nullable|integer',
@@ -2980,7 +2878,6 @@ Route::post('/reportar-falla', function (Request $request) {
         'fotografias' => 'nullable|array',
         'fotografias.*' => 'image|mimes:jpg,jpeg,png|max:2048',
     ]);
-
     // GUARDAR REPORTE
     $idReporte = DB::table('reportes')->insertGetId([
         'id_cliente' => session('cliente_id'),
@@ -2988,14 +2885,10 @@ Route::post('/reportar-falla', function (Request $request) {
         'descripcion' => $request->descripcion,
         'id_estado' => 1,
     ]);
-
     // GUARDAR FOTOGRAFÍAS
     if ($request->hasFile('fotografias')) {
-
         foreach ($request->file('fotografias') as $fotografia) {
-
             $rutaImagen = $fotografia->store('reportes', 'public');
-
             DB::table('reporte_imagenes')->insert([
                 'id_reporte' => $idReporte,
                 'imagen' => $rutaImagen,
@@ -3004,20 +2897,16 @@ Route::post('/reportar-falla', function (Request $request) {
             ]);
         }
     }
-
     return redirect('/reportar-falla')
         ->with('success', 'Reporte enviado correctamente.');
 });
-
-
 /* REPORTES - EMPLEADO */
 Route::get('/reportes', function () {
-
     if (session('tipo_usuario') !== 'empleado') {
         return redirect('/login');
     }
-
-    $reportes = DB::table('reportes')
+    /* CONSULTA DE REPORTES */
+    $consulta = DB::table('reportes')
         ->leftJoin('clientes', 'reportes.id_cliente', '=', 'clientes.id_cliente')
         ->leftJoin('productos', 'reportes.id_producto', '=', 'productos.id_producto')
         ->leftJoin('catalogo_estado_reporte', 'reportes.id_estado', '=', 'catalogo_estado_reporte.id_estado')
@@ -3029,117 +2918,127 @@ Route::get('/reportes', function () {
             'productos.nombre as producto_nombre',
             'productos.imagen as producto_imagen',
             'catalogo_estado_reporte.nombre_estado as estado'
-        )
+        );
+    /* BUSCADOR */
+    if (request()->filled('buscar')) {
+        $buscar = trim(request('buscar'));
+        $consulta->where(function ($q) use ($buscar) {
+            $q->where('clientes.nombre', 'like', "%{$buscar}%")
+                ->orWhere('clientes.apellido', 'like', "%{$buscar}%")
+                ->orWhereRaw(
+                    "CONCAT(clientes.nombre, ' ', clientes.apellido) LIKE ?",
+                    ["%{$buscar}%"]
+                )
+                ->orWhere('clientes.telefono', 'like', "%{$buscar}%")
+                ->orWhere('productos.nombre', 'like', "%{$buscar}%")
+                ->orWhere('reportes.descripcion', 'like', "%{$buscar}%");
+            if (ctype_digit($buscar)) {
+                $q->orWhere('reportes.id_reporte', $buscar);
+            }
+        });
+    }
+    /* REPORTES CON PAGINACIÓN */
+    $reportes = $consulta
         ->orderByRaw("FIELD(reportes.id_estado, 1, 2, 3)")
         ->orderBy('reportes.fecha', 'asc')
-        ->get();
-
-    // OBTENER FOTOGRAFÍAS DE LOS REPORTES
+        ->paginate(12)
+        ->withQueryString();
+    /* OBTENER FOTOGRAFÍAS DE LOS REPORTES */
     $imagenesReportes = DB::table('reporte_imagenes')
         ->orderBy('id')
         ->get()
         ->groupBy('id_reporte');
-
     return view('reportes', compact('reportes', 'imagenesReportes'));
 });
 /* OBTENER FOTOGRAFÍAS DE UN REPORTE */
 Route::get('/reportes/{id}/imagenes', function ($id) {
-
     if (session('tipo_usuario') !== 'empleado') {
         return response()->json([], 403);
     }
-
     $imagenes = DB::table('reporte_imagenes')
         ->where('id_reporte', $id)
         ->orderBy('id')
         ->get()
         ->map(function ($imagen) {
-
             return [
                 'url' => asset('storage/' . $imagen->imagen)
             ];
         });
-
     return response()->json($imagenes);
 });
-
 Route::post('/reportes/estado', function (Illuminate\Http\Request $request) {
-
     if (session('tipo_usuario') !== 'empleado') {
         return response()->json([
             'success' => false,
             'message' => 'No autorizado.'
         ], 403);
     }
-
     $request->validate([
         'id_reporte' => 'required|integer',
         'id_estado' => 'required|integer|in:1,2,3',
     ]);
-
     DB::table('reportes')
         ->where('id_reporte', $request->id_reporte)
         ->update([
             'id_estado' => $request->id_estado,
         ]);
-
     return response()->json([
         'success' => true,
         'message' => 'Estado actualizado correctamente.'
     ]);
 });
-
 /* REPORTES - EMPLEADO */
 /* CITAS - EMPLEADO */
-
 Route::get('/citas', function () {
-
+    /* VERIFICAR QUE SEA EMPLEADO */
     if (session('tipo_usuario') !== 'empleado') {
-
         return redirect('/login');
     }
-
-    $citas = DB::table('citas')
-
+    /* CONSULTA DE CITAS */
+    $consulta = DB::table('citas')
         ->leftJoin(
             'clientes',
             'citas.id_cliente',
             '=',
             'clientes.id_cliente'
         )
-
         ->leftJoin(
             'empleados',
             'citas.id_empleado_asignado',
             '=',
             'empleados.id_empleado'
         )
-
         ->select(
-
             'citas.*',
-
             'clientes.nombre as cliente_nombre',
-
             'clientes.apellido as cliente_apellido',
-
             'clientes.telefono as cliente_telefono',
-
             'empleados.nombre as empleado_nombre'
-
-        )
-
+        );
+    /* BUSCADOR */
+    if (request()->filled('buscar')) {
+        $buscar = trim(request('buscar'));
+        $consulta->where(function ($q) use ($buscar) {
+            $q->where('clientes.nombre', 'like', "%{$buscar}%")
+                ->orWhere('clientes.apellido', 'like', "%{$buscar}%")
+                ->orWhereRaw(
+                    "CONCAT(clientes.nombre, ' ', clientes.apellido) LIKE ?",
+                    ["%{$buscar}%"]
+                )
+                ->orWhere('clientes.telefono', 'like', "%{$buscar}%")
+                ->orWhere('empleados.nombre', 'like', "%{$buscar}%");
+            if (ctype_digit($buscar)) {
+                $q->orWhere('citas.id_cita', $buscar);
+            }
+        });
+    }
+    /* OBTENER CITAS CON PAGINACIÓN */
+    $citas = $consulta
         ->orderBy('citas.fecha', 'asc')
-
         ->orderBy('citas.hora', 'asc')
-
-        ->get();
-
-
-    return view(
-        'citas',
-        compact('citas')
-    );
+        ->paginate(12)
+        ->withQueryString();
+    return view('citas', compact('citas'));
 });
 /* CREAR CITA DESDE REPORTE */
 

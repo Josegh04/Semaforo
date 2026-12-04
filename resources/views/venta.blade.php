@@ -325,13 +325,12 @@
 
                         <hr>
 
+
                         <form method="POST" action="/venta/confirmar">
                             @csrf
-
                             <label for="forma_pago" class="vt-label">
                                 Forma de pago
                             </label>
-
                             <select name="forma_pago"
                                 id="forma_pago"
                                 class="vt-select"
@@ -340,12 +339,31 @@
                                 <option value="efectivo">Efectivo</option>
                                 <option value="transferencia">Transferencia</option>
                             </select>
-
+                            <div id="contenedor-efectivo" class="vt-referencia" hidden>
+                                <label for="efectivo_recibido" class="vt-label">
+                                    Efectivo recibido
+                                </label>
+                                <input type="number"
+                                    name="efectivo_recibido"
+                                    id="efectivo_recibido"
+                                    class="vt-input"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="Ingresa el importe recibido">
+                                <div id="mensaje-cambio" class="vt-nota" hidden>
+                                    <span class="vt-nota-ic">
+                                        <i class="bi bi-cash-coin"></i>
+                                    </span>
+                                    <div>
+                                        <strong>Cambio:</strong>
+                                        <p id="cambio-calculado">$0.00</p>
+                                    </div>
+                                </div>
+                            </div>
                             <div id="contenedor-referencia" class="vt-referencia" hidden>
                                 <label for="referencia_pago" class="vt-label">
                                     Folio de la operación
                                 </label>
-
                                 <input type="text"
                                     name="referencia_pago"
                                     id="referencia_pago"
@@ -353,14 +371,12 @@
                                     maxlength="255"
                                     placeholder="Ingresa el folio de la operación">
                             </div>
-
                             <button type="submit" class="vt-btn-confirmar">
                                 <i class="bi bi-check-circle"></i>
                                 Confirmar venta
                                 <i class="bi bi-chevron-right"></i>
                             </button>
                         </form>
-
                     </div>
                 </aside>
 

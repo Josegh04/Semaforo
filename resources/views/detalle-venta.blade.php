@@ -191,10 +191,14 @@
 
                     <p class="tk-nombre">Bosque y Jardín</p>
                     <p class="tk-sub">Motosierras "El Semáforo"</p>
-
                     <p class="tk-dir">
-                        Boulevard Norte No. 51-B, Col. Candelaria<br>
-                        Comitán de Domínguez, Chiapas
+                        JAIME RAMIREZ GOMEZ<br>
+                        RFC: RAGJ700421LX7<br>
+                        BLVD. NORTE NO. 51 B<br>
+                        COMITÁN DE DOMÍNGUEZ, CHIAPAS<br>
+                        C.P. 30060<br>
+                        Correo: jaimeelohim7@gmail.com<br>
+                        Tel: 9636882082
                     </p>
 
                 </div>
@@ -307,6 +311,16 @@
                     <span>TOTAL:</span>
                     <span>${{ number_format($venta->total, 2) }}</span>
                 </div>
+                @if($venta->forma_pago === 'efectivo')
+                <div class="tk-fila">
+                    <span>Efectivo recibido:</span>
+                    <span>${{ number_format($venta->efectivo_recibido ?? 0, 2) }}</span>
+                </div>
+                <div class="tk-fila">
+                    <span>Cambio:</span>
+                    <span>${{ number_format($venta->cambio ?? 0, 2) }}</span>
+                </div>
+                @endif
 
                 <hr class="tk-linea-doble">
 

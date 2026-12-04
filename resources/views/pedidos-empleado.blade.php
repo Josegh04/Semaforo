@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -24,7 +23,7 @@
 
                 <a href="/" class="brand">
                     <img src="{{ asset('storage/LOGOS/logo%20bosques%20y%20jardines.jpeg') }}"
-                         alt="Logo Bosque y Jardín" class="logo-imagen">
+                        alt="Logo Bosque y Jardín" class="logo-imagen">
 
                     <div class="brand-texto">
                         <span class="brand-title">Bosque y Jardín</span>
@@ -36,8 +35,8 @@
                     <i class="bi bi-search"></i>
 
                     <input type="text" id="buscar-productos"
-                           placeholder="Buscar productos, marcas, categorías..."
-                           autocomplete="off">
+                        placeholder="Buscar productos, marcas, categorías..."
+                        autocomplete="off">
 
                     <button type="button" aria-label="Buscar">
                         <i class="bi bi-search"></i>
@@ -50,36 +49,36 @@
 
                     @if (session('tipo_usuario') === 'cliente')
 
-                        <span class="usuario-saludo">
-                            Hola, {{ session('cliente_nombre') }}
-                        </span>
+                    <span class="usuario-saludo">
+                        Hola, {{ session('cliente_nombre') }}
+                    </span>
 
-                        <a href="/carrito" class="cart-wrap" aria-label="Carrito">
-                            <i class="bi bi-cart3"></i>
-                            <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
-                        </a>
+                    <a href="/carrito" class="cart-wrap" aria-label="Carrito">
+                        <i class="bi bi-cart3"></i>
+                        <span class="cart-badge">{{ $cantidadCarrito ?? 0 }}</span>
+                    </a>
 
-                        <form method="POST" action="/logout">
-                            @csrf
-                            <button type="submit" class="top-logout">Cerrar sesión</button>
-                        </form>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="top-logout">Cerrar sesión</button>
+                    </form>
 
                     @elseif (session('tipo_usuario') === 'empleado')
 
-                        <span class="usuario-saludo">
-                            Hola, {{ session('empleado_nombre') }}
-                        </span>
+                    <span class="usuario-saludo">
+                        Hola, {{ session('empleado_nombre') }}
+                    </span>
 
-                        <form method="POST" action="/logout">
-                            @csrf
-                            <button type="submit" class="top-logout">Cerrar sesión</button>
-                        </form>
+                    <form method="POST" action="/logout">
+                        @csrf
+                        <button type="submit" class="top-logout">Cerrar sesión</button>
+                    </form>
 
                     @else
 
-                        <a href="/login" class="top-link">
-                            <i class="bi bi-person-fill"></i> Iniciar sesión
-                        </a>
+                    <a href="/login" class="top-link">
+                        <i class="bi bi-person-fill"></i> Iniciar sesión
+                    </a>
 
                     @endif
 
@@ -108,28 +107,28 @@
 
                     @if (session('tipo_usuario') === 'cliente')
 
-                        <li><a href="/mis-pedidos">Mis pedidos</a></li>
-                        <li><a href="/reportar-falla">Reportar falla</a></li>
+                    <li><a href="/mis-pedidos">Mis pedidos</a></li>
+                    <li><a href="/reportar-falla">Reportar falla</a></li>
 
                     @elseif (session('tipo_usuario') === 'empleado')
 
-                        @if (session('empleado_puesto') === 'Administrador')
+                    @if (session('empleado_puesto') === 'Administrador')
 
-                            <li><a href="/inventario">Inventario</a></li>
-                            <li><a href="/pedidos" class="active">Pedidos</a></li>
-                            <li><a href="/citas">Citas</a></li>
-                            <li><a href="/reportes">Reportes</a></li>
+                    <li><a href="/inventario">Inventario</a></li>
+                    <li><a href="/pedidos" class="active">Pedidos</a></li>
+                    <li><a href="/citas">Citas</a></li>
+                    <li><a href="/reportes">Reportes</a></li>
 
-                        @elseif (session('empleado_puesto') === 'Vendedor')
+                    @elseif (session('empleado_puesto') === 'Vendedor')
 
-                            <li><a href="/venta">Venta actual</a></li>
-                            <li><a href="/ventas">Ventas</a></li>
+                    <li><a href="/venta">Venta actual</a></li>
+                    <li><a href="/ventas">Ventas</a></li>
 
-                        @endif
+                    @endif
 
                     @else
 
-                        <li><a href="/reportar-falla">Reportar falla</a></li>
+                    <li><a href="/reportar-falla">Reportar falla</a></li>
 
                     @endif
 
@@ -161,179 +160,200 @@
 
             @if ($pedidos->isEmpty())
 
-                <section class="pe-card">
-                    <div class="pe-vacio">
-                        <i class="bi bi-clipboard-x"></i>
-                        <h3>No hay pedidos registrados</h3>
-                        <p>Cuando un cliente realice un pedido, aparecerá aquí.</p>
-                    </div>
-                </section>
+            <section class="pe-card">
+                <div class="pe-vacio">
+                    <i class="bi bi-clipboard-x"></i>
+                    <h3>No hay pedidos registrados</h3>
+                    <p>Cuando un cliente realice un pedido, aparecerá aquí.</p>
+                </div>
+            </section>
 
             @else
 
-                <section class="pe-card">
+            <section class="pe-card">
 
-                    <header class="pe-card-head">
-                        <i class="bi bi-clipboard-check"></i>
-                        <h2>Lista de pedidos</h2>
-                    </header>
+                <header class="pe-card-head">
+                    <i class="bi bi-clipboard-check"></i>
+                    <h2>Lista de pedidos</h2>
+                </header>
 
-                    <div class="pe-tabla-wrap">
+                {{-- BUSCADOR DE PEDIDOS --}}
+                <form method="GET" action="/pedidos" class="pe-busqueda">
 
-                        <table class="pe-tabla">
+                    <i class="bi bi-search"></i>
 
-                            <thead>
-                                <tr>
-                                    <th>Pedido</th>
-                                    <th>Cliente</th>
-                                    <th>Estado</th>
-                                    <th>Total</th>
-                                    <th>Fecha pedido</th>
-                                    <th>Fecha entrega</th>
-                                    <th>Fecha cancelación</th>
-                                    <th>Acción</th>
-                                </tr>
-                            </thead>
+                    <input
+                        type="search"
+                        name="buscar"
+                        value="{{ request('buscar') }}"
+                        placeholder="Buscar por cliente o número de pedido..."
+                        autocomplete="off"
+                        aria-label="Buscar pedidos">
 
-                            <tbody>
+                    @if (request()->filled('buscar'))
+                    <a href="/pedidos" class="pe-busqueda-limpiar" aria-label="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                    @endif
 
-                                @foreach ($pedidos as $pedido)
+                </form>
 
-                                    <tr>
+                <div class="pe-tabla-wrap">
 
-                                        <td class="pe-folio">
-                                            #{{ $pedido->id }}
-                                        </td>
+                    <table class="pe-tabla">
 
-                                        <td class="pe-left">
-                                            {{ $pedido->cliente_nombre }}
-                                            {{ $pedido->cliente_apellido }}
-                                        </td>
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th>Fecha pedido</th>
+                                <th>Fecha entrega</th>
+                                <th>Fecha cancelación</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
 
-                                        <td>
-                                            <span class="pe-estado pe-estado-{{ \Illuminate\Support\Str::slug($pedido->estado) }}">
-                                                {{ $pedido->estado }}
-                                            </span>
-                                        </td>
+                        <tbody>
 
-                                        <td>
-                                            <strong>${{ number_format($pedido->total, 2) }}</strong>
-                                        </td>
+                            @foreach ($pedidos as $pedido)
 
-                                        <td>
-                                            {{ \Carbon\Carbon::parse($pedido->fecha_pedido)->format('d/m/Y') }}
-                                            <small>
-                                                {{ \Carbon\Carbon::parse($pedido->fecha_pedido)->format('H:i') }}
-                                            </small>
-                                        </td>
+                            <tr>
 
-                                        <td>
-                                            @if ($pedido->fecha_entrega)
+                                <td class="pe-folio">
+                                    #{{ $pedido->id }}
+                                </td>
 
-                                                {{ \Carbon\Carbon::parse($pedido->fecha_entrega)->format('d/m/Y') }}
+                                <td class="pe-left">
+                                    {{ $pedido->cliente_nombre }}
+                                    {{ $pedido->cliente_apellido }}
+                                </td>
 
-                                                <small>
-                                                    {{ \Carbon\Carbon::parse($pedido->fecha_entrega)->format('H:i') }}
-                                                </small>
+                                <td>
+                                    <span class="pe-estado pe-estado-{{ \Illuminate\Support\Str::slug($pedido->estado) }}">
+                                        {{ $pedido->estado }}
+                                    </span>
+                                </td>
 
-                                            @else
+                                <td>
+                                    <strong>${{ number_format($pedido->total, 2) }}</strong>
+                                </td>
 
-                                                <span class="pe-dash">—</span>
+                                <td>
+                                    {{ \Carbon\Carbon::parse($pedido->fecha_pedido)->format('d/m/Y') }}
+                                    <small>
+                                        {{ \Carbon\Carbon::parse($pedido->fecha_pedido)->format('H:i') }}
+                                    </small>
+                                </td>
 
-                                            @endif
-                                        </td>
+                                <td>
+                                    @if ($pedido->fecha_entrega)
 
-                                        <td>
-                                            @if ($pedido->fecha_cancelacion)
+                                    {{ \Carbon\Carbon::parse($pedido->fecha_entrega)->format('d/m/Y') }}
 
-                                                {{ \Carbon\Carbon::parse($pedido->fecha_cancelacion)->format('d/m/Y') }}
+                                    <small>
+                                        {{ \Carbon\Carbon::parse($pedido->fecha_entrega)->format('H:i') }}
+                                    </small>
 
-                                                <small>
-                                                    {{ \Carbon\Carbon::parse($pedido->fecha_cancelacion)->format('H:i') }}
-                                                </small>
+                                    @else
 
-                                            @else
+                                    <span class="pe-dash">—</span>
 
-                                                <span class="pe-dash">—</span>
+                                    @endif
+                                </td>
 
-                                            @endif
-                                        </td>
+                                <td>
+                                    @if ($pedido->fecha_cancelacion)
 
-                                        <td>
-                                            <a href="/pedidos-empleado/{{ $pedido->id }}"
-                                               class="pe-btn-ver">
-                                                <i class="bi bi-eye-fill"></i> Ver
-                                            </a>
-                                        </td>
+                                    {{ \Carbon\Carbon::parse($pedido->fecha_cancelacion)->format('d/m/Y') }}
 
-                                    </tr>
+                                    <small>
+                                        {{ \Carbon\Carbon::parse($pedido->fecha_cancelacion)->format('H:i') }}
+                                    </small>
 
-                                @endforeach
+                                    @else
 
-                            </tbody>
+                                    <span class="pe-dash">—</span>
 
-                        </table>
+                                    @endif
+                                </td>
 
-                    </div>
-
-                    <!-- Paginación -->
-                    <div class="pe-meta">
-
-                        @php
-                            $totalPedidos = method_exists($pedidos, 'total')
-                                ? $pedidos->total()
-                                : count($pedidos);
-                        @endphp
-
-                        <span>
-                            {{ $totalPedidos }}
-                            {{ $totalPedidos === 1 ? 'pedido' : 'pedidos' }}
-                        </span>
-
-                        @if (method_exists($pedidos, 'hasPages') && $pedidos->hasPages())
-
-                            <nav class="pe-pager" aria-label="Paginación">
-
-                                @if (!$pedidos->onFirstPage())
-                                    <a href="{{ $pedidos->previousPageUrl() }}"
-                                       class="pe-pg" aria-label="Anterior">
-                                        <i class="bi bi-chevron-left"></i>
+                                <td>
+                                    <a href="/pedidos-empleado/{{ $pedido->id }}"
+                                        class="pe-btn-ver">
+                                        <i class="bi bi-eye-fill"></i> Ver
                                     </a>
-                                @endif
+                                </td>
 
-                                @foreach (range(1, $pedidos->lastPage()) as $pagina)
+                            </tr>
 
-                                    <a href="{{ $pedidos->url($pagina) }}"
-                                       class="pe-pg {{ $pagina === $pedidos->currentPage() ? 'active' : '' }}">
-                                        {{ $pagina }}
-                                    </a>
+                            @endforeach
 
-                                @endforeach
+                        </tbody>
 
-                                @if ($pedidos->hasMorePages())
-                                    <a href="{{ $pedidos->nextPageUrl() }}"
-                                       class="pe-pg" aria-label="Siguiente">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                @endif
+                    </table>
 
-                            </nav>
+                </div>
 
-                        @endif
+                <!-- Paginación -->
+                <div class="pe-meta">
 
-                    </div>
+                    @php
+                    $totalPedidos = method_exists($pedidos, 'total')
+                    ? $pedidos->total()
+                    : count($pedidos);
+                    @endphp
 
-                </section>
-
-                <div class="pe-nota">
-                    <span class="pe-nota-ic">
-                        <i class="bi bi-info-lg"></i>
+                    <span>
+                        {{ $totalPedidos }}
+                        {{ $totalPedidos === 1 ? 'pedido' : 'pedidos' }}
                     </span>
 
-                    <p>
-                        Aquí puedes ver el estado de los pedidos y consultar su detalle.
-                    </p>
+                    @if (method_exists($pedidos, 'hasPages') && $pedidos->hasPages())
+
+                    <nav class="pe-pager" aria-label="Paginación">
+
+                        @if (!$pedidos->onFirstPage())
+                        <a href="{{ $pedidos->previousPageUrl() }}"
+                            class="pe-pg" aria-label="Anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                        @endif
+
+                        @foreach (range(1, $pedidos->lastPage()) as $pagina)
+
+                        <a href="{{ $pedidos->url($pagina) }}"
+                            class="pe-pg {{ $pagina === $pedidos->currentPage() ? 'active' : '' }}">
+                            {{ $pagina }}
+                        </a>
+
+                        @endforeach
+
+                        @if ($pedidos->hasMorePages())
+                        <a href="{{ $pedidos->nextPageUrl() }}"
+                            class="pe-pg" aria-label="Siguiente">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                        @endif
+
+                    </nav>
+
+                    @endif
+
                 </div>
+
+            </section>
+
+            <div class="pe-nota">
+                <span class="pe-nota-ic">
+                    <i class="bi bi-info-lg"></i>
+                </span>
+
+                <p>
+                    Aquí puedes ver el estado de los pedidos y consultar su detalle.
+                </p>
+            </div>
 
             @endif
 
@@ -349,7 +369,7 @@
                 <div class="footer-marca">
                     <a href="/" class="foot-brand">
                         <img src="{{ asset('storage/LOGOS/logo%20bosques%20y%20jardines.jpeg') }}"
-                             alt="Logo Bosque y Jardín" class="footer-logo">
+                            alt="Logo Bosque y Jardín" class="footer-logo">
 
                         <div class="brand-texto">
                             <span class="brand-title">Bosque y Jardín</span>
@@ -393,4 +413,5 @@
     <script src="{{ asset('js/buscador-productos.js') }}"></script>
 
 </body>
+
 </html>

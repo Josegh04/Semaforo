@@ -538,6 +538,11 @@
 
                     </div>
 
+                    {{-- PAGINACIÓN DE PRODUCTOS --}}
+                    <div class="paginacion-productos">
+                        {{ $productos->links() }}
+                    </div>
+
                     @endif
 
                 </div>

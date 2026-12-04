@@ -356,7 +356,7 @@
 
                     <div class="pedido-imagen">
 
-                        <i class="bi bi-box-seam"></i>
+                        <i class="bi bi-tree-fill"></i>
 
                     </div>
 
