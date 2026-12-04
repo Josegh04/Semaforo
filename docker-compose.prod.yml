@@ -1,0 +1,57 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    image: semaforo-app:prod
+    container_name: semaforo_app
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - semaforo_storage:/var/www/html/storage/app/public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.semaforo.rule=Host(`motosierraselsemaforo.com`) || Host(`www.motosierraselsemaforo.com`)"
+      - "traefik.http.routers.semaforo.entrypoints=websecure"
+      - "traefik.http.routers.semaforo.tls=true"
+      - "traefik.http.routers.semaforo.tls.certresolver=letsencrypt"
+      - "traefik.http.services.semaforo.loadbalancer.server.port=80"
+
+  mysql:
+    image: mysql:8.0
+    container_name: semaforo_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE}"
+      MYSQL_USER: "${DB_USERNAME}"
+      MYSQL_PASSWORD: "${DB_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      TZ: America/Mexico_City
+    volumes:
+      - semaforo_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  scheduler:
+    image: semaforo-app:prod
+    container_name: semaforo_scheduler
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - semaforo_storage:/var/www/html/storage/app/public
+    command: php artisan schedule:work
+
+volumes:
+  semaforo_mysql_data:
+  semaforo_storage:
